@@ -1,0 +1,665 @@
+﻿\documentclass[times,review,10pt]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\biboptions{numbers,sort&compress}
+\usepackage{enumitem}
+\usepackage{caption}
+\captionsetup{font=footnotesize,labelfont=footnotesize}
+\usepackage[a4paper,top=4.3cm,bottom=4.3cm,left=4.8cm,right=4.8cm]{geometry}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\pprintMaketitle}
+  {\normalsize\elsauthors}
+  {\begingroup\let\normalsize\footnotesize\footnotesize\elsauthors\endgroup}
+  {}{}
+\makeatother
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\CE}{\mathrm{CE}}
+\newcommand{\MSE}{\mathrm{MSE}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{\fontsize{14pt}{16.8pt}\selectfont Selective-Supervised Mutual Learning: A Task-Agnostic Framework for Reliable Peer Distillation}
+
+\author[1]{Geunseo Park\fnref{eq}}
+\ead{pgs34@postech.ac.kr}
+\author[2]{Namkyeong Cho\fnref{eq}}
+\ead{namkyeong.cho@gmail.com}
+\author[3]{Hyung Ju Hwang\corref{cor1}}
+\ead{hjhwang@postech.ac.kr}
+
+\cortext[cor1]{Corresponding author.}
+\fntext[eq]{Geunseo Park and Namkyeong Cho contributed equally to this work.}
+
+\affiliation[1]{organization={Department of Artificial Intelligence, Pohang University of Science and Technology (POSTECH)},
+                country={Republic of Korea}}
+\affiliation[2]{organization={Department of Financial Mathematics and Big Data, Gachon University},
+                country={Republic of Korea}}
+\affiliation[3]{organization={Department of Mathematics, Pohang University of Science and Technology (POSTECH)},
+                country={Republic of Korea}}
+
+\begin{abstract}
+Mutual learning and online distillation can improve supervised models by allowing peers to exchange training signals, but indiscriminate imitation can degrade training: at units where the peer is locally less accurate, forcing agreement drags the stronger model toward the peer's mistakes and induces negative transfer.
+This risk is especially pronounced outside standard classification, where targets may be dense fields or multi-step trajectories rather than calibrated class distributions.
+We propose \textit{Selective-Supervised Mutual Learning} (SSML), a task-agnostic mutual-learning framework that uses the ground truth to decide where peer imitation should be active.
+Rather than always keeping the supervised loss active, SSML dynamically partitions the training signal. For each selectable unit, SSML opens an imitation channel if the peer has a smaller supervised error, retains the standard supervised loss if the peers are comparable, and disables local updates for the stronger peer to act as a teacher, optionally under task-specific sparsity, confidence, and balancing constraints.
+The same principle instantiates naturally across spatial locations or blocks in operator learning, samples in image classification, and forecast horizons in time-series forecasting.
+Across six benchmark settings spanning Burgers, Darcy, CIFAR-10, CIFAR-100, ETTh1, and Weather, SSML numerically improves over independent training in all reported rows and avoids the negative-transfer behavior observed for the paired mutual-learning baseline.
+The results indicate that ground-truth-gated peer imitation is a simple and practical mechanism for making collaborative training reliable across heterogeneous supervised prediction tasks.
+\end{abstract}
+
+\begin{highlights}
+\item SSML gates peer imitation by ground-truth supervised error while preserving the task loss.
+\item A unified selection-unit view covers PDE solution fields, image labels, and forecast horizons.
+\item SSML improves over independent training on all six evaluated benchmarks.
+\item The framework spans neural operator regression, image classification, and time-series forecasting.
+\end{highlights}
+
+\begin{keyword}
+Mutual learning \sep Knowledge distillation \sep Selective distillation \sep Neural operators \sep Image classification \sep Time-series forecasting
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Knowledge distillation transfers information from one model to another, fundamentally altering how neural networks extract and represent complex data patterns \cite{hinton2015distilling}.
+Deep mutual learning (DML) removes the fixed teacher by training peers jointly and letting them regularize one another during optimization \cite{zhang2018dml}.
+These collaborative learning ideas have proven highly effective in image recognition and robust pattern extraction, motivating various self- and peer-distillation variants. For instance, Anil et al. \cite{anil2018online_distillation} proposed online distillation to enable simultaneous training. Other approaches refine representations dynamically; temporal ensembling leverages historical network states \cite{tarvainen2017mean_teacher}, while self-distillation iteratively improves a single model's predictions \cite{furlanello2018born_again}. Furthermore, Noisy Student demonstrated that injecting noise can scale pseudo-labeling for robust feature learning \cite{xie2020noisy_student}.
+
+The core difficulty in these collaborative frameworks is reliability.
+When two models are trained together, the peer signal is not guaranteed to be helpful at every input, time step, or spatial coordinate.
+Always forcing agreement can amplify a peer's local mistake, reduce diversity between models, and ultimately degrade the stronger branch's ability to recognize correct patterns.
+This issue is not restricted to standard classification. It becomes more visible in deterministic supervised prediction, including neural operator learning and time-series forecasting, where targets are continuous dense fields or multi-step trajectories rather than calibrated class distributions.
+
+We introduce Selective-Supervised Mutual Learning (SSML), a conservative alternative to unconditional peer imitation.
+SSML uses the supervised target not only as a loss signal, but also as a reliability oracle for the peer signal.
+At each selectable unit $z$, the method compares the supervised errors of two models and activates imitation for model $i$ only when model $j$ is currently better by a margin.
+Instead of globally applying a fixed supervised objective, SSML dynamically routes the learning signal. It falls back to the standard supervised target only where the models are comparable, relies on peer imitation where the peer has demonstrated a clear local advantage, and suspends local updates for the stronger model to act purely as a teacher. Thus, SSML does not blindly replace the label or field target, but conditionally utilizes the most reliable signal.
+
+This paper frames SSML as a general pattern for supervised prediction.
+The selectable unit $z$ is a forecast horizon for time series, a spatial point or block for operator learning, and a sample for classification.
+This unified view makes the method independent of a particular output type: the same rule can be applied to sequence models, neural operators, and image classifiers by changing only the unit over which local reliability is judged.
+
+\paragraph{Contributions.}
+The paper makes three contributions.
+First, we present SSML as a ground-truth-gated peer-distillation framework that preserves supervised learning while selectively adding peer imitation.
+Second, we give a unified selection-unit formulation that covers forecasting, operator regression, and image classification.
+Third, we provide a unified empirical study across six benchmarks spanning the three task families (Burgers, Darcy, CIFAR-10, CIFAR-100, ETTh1, Weather), with reproducible source code and pretrained models to be released upon acceptance.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Knowledge distillation and mutual learning}
+Knowledge distillation was originally introduced to train compact students using softened teacher predictions \cite{hinton2015distilling}, and a broad family of follow-up methods now exists \cite{gou2021kdsurvey}. Rather than treating distillation as a black box, recent advances in pattern recognition emphasize transferring structural features. For example, Romero et al. \cite{romero2015fitnets} introduced intermediate-representation hints to guide hidden layers. Zagoruyko and Komodakis \cite{zagoruyko2017at} focused on transferring spatial attention maps to capture visual patterns more effectively. More recently, contrastive representation distillation \cite{tian2020crd} maximizes mutual information between teacher and student, whereas decoupled knowledge distillation \cite{zhao2022dkd} separates target and non-target logits for finer-grained transfer. Recent contributions in the \textit{Pattern Recognition} community have also moved towards adaptive distillation strategies. Zhu et al.~\cite{zhu2024dynamickd} introduced a dynamic-entropy criterion that reweights peer signals according to per-sample uncertainty, and Sun et al.~\cite{sun2024logit} proposed logit standardization to reduce the calibration mismatch between teacher and student outputs. From a complementary angle, Salamah et al.~\cite{salamah2025codedkd} showed that adaptively encoding the teacher's outputs can yield a more transferable supervisory signal for image classification students, while Song et al.~\cite{song2024closedloopkd} closed the training loop between teacher and student in dense object detection so that the supervision is continually refreshed rather than fixed at initialization.
+
+Mutual and online distillation eliminate the need for a pretrained teacher. Building upon the foundational DML framework \cite{zhang2018dml}, several extensions have been proposed to stabilize collaborative learning. Lan et al. \cite{lan2018one} utilized on-the-fly native ensembles to provide multi-branch supervision. Chen et al. \cite{chen2020okddip} introduced an auxiliary peer to prevent rapid consensus, and Wu et al. \cite{wu2021pcl} incorporated collaborative learning via peer contrastive losses. While a teacher-assistant mechanism can bridge large capacity gaps \cite{mirzadeh2020takd}, and uncertainty-aware sample selection can reduce redundant signals \cite{xu2023computation}, SSML differs critically in its selection rule: peer imitation is conditionally gated by the ground-truth target, rather than assumed to be reliable everywhere.
+
+\subsection{Reliability-aware and selective training}
+Reliability-aware selection is a central tool in noisy-label learning and is closely related to curriculum learning, which orders training examples by difficulty \cite{bengio2009curriculum}. Instead of indiscriminately learning from all data, recent pattern recognition techniques focus on filtering informative samples. Jiang et al. \cite{jiang2018mentornet} designed MentorNet to learn data-driven curricula. To mitigate confirmation bias, Han et al. \cite{han2018coteaching} proposed co-teaching, where two networks independently exchange small-loss instances. Wei et al. \cite{wei2020jocor} later extended this with JoCoR, leveraging joint training and co-regularization to align network predictions. SSML applies a related reliability principle but for a fundamentally different purpose: it gates only the peer imitation channel while retaining the supervised task signal. Thus, even when peer imitation is disabled, the model continues to learn directly from the ground truth.
+
+\subsection{Dense prediction, forecasting, and operator learning}
+Neural operators learn mappings between function spaces and provide surrogate solvers for families of partial differential equations \cite{kovachki2023neural_operator}. Various architectures, such as FNO \cite{li2020fno}, DeepONet \cite{lu2021deeponet}, and transformer-style networks \cite{hao2023gnot}, provide complementary inductive biases. Further enhancements include Galerkin-type operators \cite{cao2021galerkin} and message-passing formulations \cite{brandstetter2022mpnps}, evaluated on standardized scientific machine learning benchmarks \cite{takamoto2022pdebench}. Heterogeneous collaboration among such diverse models is highly attractive but can lead to severe performance collapse if the weaker model's bias is imitated everywhere.
+
+The importance of localized structural transfer is also evident in dense prediction tasks. Liu et al. \cite{liu2019structured_kd_dense} highlighted that spatial relationships must be preserved during knowledge transfer. Furthermore, region-level distillation methods for semantic segmentation support the view that the unit of transfer should reflect the underlying spatial patterns \cite{zheng2025region}. In a related direction, Xie et al.~\cite{xie2024deap} embed distillation into an absorbable-pruning pipeline for object re-identification, exploiting the spatial layout of identity features to retain discriminative cues after model compression---an instance of the same principle that the granularity at which knowledge is transferred should match the structure of the prediction. For time-series forecasting, the transformer architecture of Vaswani et al.~\cite{vaswani2017attention} remains a default backbone for sequence modelling, while Zeng et al.~\cite{zeng2023dlinear} have argued that even a simple linear decomposition baseline is surprisingly competitive on long-horizon benchmarks; between these two extremes, several dedicated architectures have been developed to capture long-term temporal patterns. These range from Informer \cite{zhou2021informer} and Autoformer \cite{wu2021autoformer} to PatchTST \cite{nie2023patchtst} and the all-MLP TSMixer \cite{chen2023tsmixer}. Recent variants like iTransformer \cite{liu2024itransformer} and TimeMixer \cite{wang2024timemixer} further highlight the diversity of temporal inductive biases. SSML effectively harmonizes these disparate architectures because it strictly relies on local supervised errors, making it highly suitable for complex pattern recognition tasks across various output spaces.
+
+\section{Methodology and Theoretical Analysis}
+\label{sec:method_and_theory}
+
+% Traditional DML enforces indiscriminate agreement between models, which can amplify local mistakes and homogenize their optimization trajectories. We adopt SSML, a framework that leverages the ground truth to conservatively gate peer imitation. In this section, we define the SSML framework and theoretically demonstrate how its mutually exclusive partitioning prevents co-adaptive collapse and sustains dynamics diversity.
+We now formalize the SSML training objective introduced above. The section first defines the selectable unit used to evaluate local supervised error and peer reliability. It then specifies the supervised-error-based imitation mask and provides a local output-space analysis of the resulting update. The analysis is restricted to the squared-loss setting and is intended to clarify the effect
+of gated peer imitation.
+% \subsection{Problem Setup and the Selectable Unit}
+% Consider two models $f_1$ and $f_2$ trained on supervised pairs $(x,y)$. To formulate a task-agnostic framework, we define a \emph{selectable unit} $z$ over which local supervision and peer reliability are evaluated:
+% \[
+% z=
+% \begin{cases}
+% (n,h), & \text{time-series forecasting (sample } n \text{, horizon } h \text{)},\\
+% (n,q), & \text{operator learning (sample } n \text{, spatial point/block } q \text{)},\\
+% n, & \text{image classification (sample } n \text{)}.
+% \end{cases}
+% \]
+% Let $s_i(z) := f_i(x)(z)$ denote the local prediction of model $i \in \{1,2\}$ at unit $z$. We define a local supervised error $\ell_i^{\mathrm{sup}}(z) = \ell(s_i(z), y(z))$ (e.g., squared error or cross-entropy) that quantifies the predictor's discrepancy with respect to the ground truth.
+
+
+\subsection{Problem Setup and SSML Objective}
+\label{sec:ssml_objective}
+\label{sec:ssml_framework}
+
+The core principle of SSML is to transfer knowledge selectively, avoiding the negative transfer
+that occurs when a model is forced to imitate a locally inferior peer. Rather than applying a
+single indiscriminate imitation signal over an entire batch, field, or sequence, SSML evaluates
+supervised errors at task-dependent units and uses boolean masks to decide where supervised
+learning or peer imitation is activated.
+
+To formulate this in a task-agnostic manner, we define a \emph{selectable unit} $z$. While the
+loss is implemented via vectorized tensor operations, $z$ represents the structural indexing unit
+at which local errors are evaluated and masks are applied:
+\[
+z=
+\begin{cases}
+(n,q), & \text{operator learning (sample } n \text{, spatial point/block } q\text{)},\\
+n,     & \text{image classification (sample } n\text{)},\\
+(n,h), & \text{time-series forecasting (sample } n \text{, forecast horizon } h\text{)}.
+\end{cases}
+\]
+For operator learning, $q$ denotes a spatial point or spatial block in the discretized output
+domain. In the Burgers and Darcy benchmarks considered here, the output is treated as a
+scalar-valued field, so masking is applied in a spatial point-wise or spatial-unit-wise manner.
+For image classification, masking is applied sample-wise. For time-series forecasting, $h$
+denotes a forecast horizon; the prediction at each horizon is multivariate, and masking is
+applied horizon-wise after aggregating errors across feature channels.
+
+Let $s_1(z)$ and $s_2(z)$ denote the predictions of models 1 and 2 at unit $z$, and let $y(z)$
+denote the corresponding ground truth. The type of $s_k(z)$ depends on the task: it is a scalar
+field value for point-wise operator regression, a logit vector for image classification, and a
+multivariate forecast vector for time-series forecasting.
+
+We define the local supervised errors as
+\[
+\ell_1^{\mathrm{sup}}(z)
+=
+\ell\bigl(s_1(z),y(z)\bigr),
+\qquad
+\ell_2^{\mathrm{sup}}(z)
+=
+\ell\bigl(s_2(z),y(z)\bigr),
+\]
+and the peer-imitation errors as
+\[
+\ell_1^{\mathrm{im}}(z)
+=
+d\bigl(s_1(z),\operatorname{sg}(s_2(z))\bigr),
+\qquad
+\ell_2^{\mathrm{im}}(z)
+=
+d\bigl(s_2(z),\operatorname{sg}(s_1(z))\bigr).
+\]
+Here, $\ell(\cdot,\cdot)$ is the task loss, $d(\cdot,\cdot)$ is a task-appropriate imitation
+distance, and $\operatorname{sg}(\cdot)$ denotes the stop-gradient operator. For regression-type
+outputs, $d$ is typically squared error. For image classification, $d$ can be instantiated as
+temperature-scaled KL divergence between softened class distributions.
+
+SSML uses these local error maps to dynamically generate two binary masks for each model:
+the \emph{imitation mask} and the \emph{supervised mask}. For model 1, these masks are
+$m_1^{\mathrm{im}}(z)$ and $m_1^{\mathrm{sup}}(z)$; for model 2, they are
+$m_2^{\mathrm{im}}(z)$ and $m_2^{\mathrm{sup}}(z)$. Figure~\ref{fig:ssml_framework} summarizes
+how these masks route each unit-wise update into one of three mutually exclusive channels.
+The criteria for these masks depend on the task domain:
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{framework.png}
+    \caption{The Selective-Supervised Mutual Learning (SSML) framework (illustrated from the perspective of Model 1). Following the full forward passes, the outputs $s_i$ and ground-truth target $y$ are localized into task-specific structural units $z$ (e.g., a spatial block or a forecast horizon). By computing the local supervised error $\ell^{\text{sup}}(z)$ at each unit and comparing them between models, SSML dynamically routes the unit-wise update into one of three mutually exclusive states: (1) \textbf{Imitation Channel} when the peer is strictly better, (2) \textbf{Supervised Channel} when both models are comparable, and (3) \textbf{Teacher Mode} where the locally superior model receives no update, effectively preventing unconditional imitation of inferior predictions.}
+    \label{fig:ssml_framework}
+\end{figure}
+\begin{itemize}
+    \item \textbf{Operator learning (scalar fields).}
+    Operator networks are trained over spatially discretized fields. Model 1 imitates model 2
+    only if their residuals have opposite signs and model 2 is strictly closer to the ground truth:
+    \[
+    m_1^{\mathrm{im}}(z)
+    =
+    \ind{
+    \operatorname{sgn}\bigl(s_1(z)-y(z)\bigr)
+    \neq
+    \operatorname{sgn}\bigl(s_2(z)-y(z)\bigr)
+    }
+    \cdot
+    \ind{
+    \ell_2^{\mathrm{sup}}(z)<\ell_1^{\mathrm{sup}}(z)
+    }.
+    \]
+    When the two models share the same residual direction, model 1 relies on the supervised
+    target:
+    \[
+    m_1^{\mathrm{sup}}(z)
+    =
+    \ind{
+    \operatorname{sgn}\bigl(s_1(z)-y(z)\bigr)
+    =
+    \operatorname{sgn}\bigl(s_2(z)-y(z)\bigr)
+    }.
+    \]
+
+    \item \textbf{Image classification (discrete labels).}
+    For image classification, the selectable unit is a single sample. Let
+    \[
+    c_1(z)
+    =
+    \ind{
+    \arg\max_{k} s_1(z)_k = y(z)
+    },
+    \qquad
+    c_2(z)
+    =
+    \ind{
+    \arg\max_{k} s_2(z)_k = y(z)
+    }
+    \]
+    indicate whether each model predicts the correct class. Model 1 imitates model 2 only when
+    model 1 is incorrect and model 2 is correct:
+    \[
+    m_1^{\mathrm{im}}(z)
+    =
+    \ind{
+    c_1(z)=0 \land c_2(z)=1
+    }.
+    \]
+    The supervised mask is activated when the two models have the same correctness status:
+    \[
+    m_1^{\mathrm{sup}}(z)
+    =
+    \ind{
+    c_1(z)=c_2(z)
+    }.
+    \]
+
+    \item \textbf{Time-series forecasting (multivariate horizon vectors).}
+    For time-series forecasting, the selectable unit is a forecast horizon. At horizon $h$, the
+    prediction is a multivariate vector over feature channels. We compute channel-aggregated
+    errors $e_1(z)$ and $e_2(z)$, for example the mean absolute error or mean squared error
+    across channels at horizon $h$. Model 1 imitates model 2 only if model 2 is better by a
+    margin $\tau$:
+    \[
+    m_1^{\mathrm{im}}(z)
+    =
+    \ind{
+    e_2(z)<e_1(z)-\tau
+    }.
+    \]
+    The supervised mask is activated when neither model is better than the other by the margin:
+    \[
+    m_1^{\mathrm{sup}}(z)
+    =
+    \ind{
+    |e_1(z)-e_2(z)|\le \tau
+    }.
+    \]
+\end{itemize}
+The masks for model 2 are obtained by exchanging the model indices $1$ and $2$ in the above definitions.  For each model $i\in \{1, 2\}$, the branch loss is
+\[
+\mathcal{L}_i
+=
+\E_{z}
+\left[
+m_i^{\mathrm{sup}}(z)\,\ell_i^{\mathrm{sup}}(z)
++
+\lambda\,m_i^{\mathrm{im}}(z)\,\ell_i^{\mathrm{im}}(z)
+\right].
+\]
+The two branch losses are used for separate parameter updates. Since the peer prediction is
+stopped in the imitation term, $\mathcal{L}_1$ updates model 1 and $\mathcal{L}_2$ updates
+model 2:
+\[
+\theta_1
+\leftarrow
+\theta_1-\eta\nabla_{\theta_1}\mathcal{L}_1,
+\qquad
+\theta_2
+\leftarrow
+\theta_2-\eta\nabla_{\theta_2}\mathcal{L}_2,
+\]
+where $\theta_1$ and $\theta_2$ are the parameters of models 1 and 2, respectively, and $\eta$ is the learning rate. 
+
+We close this section by clarifying how the masks \(m_i^{\mathrm{sup}}(z)\) and \(m_i^{\mathrm{im}}(z)\) route the local update signal. Together, these masks induce three effective local update regimes. It is enough to describe the rule for model 1 at a selectable unit \(z\), since the rule for model 2 is obtained by exchanging the model indices \(1\) and \(2\). If \(m_1^{\mathrm{im}}(z)=1\), model 2 is selected as the locally more reliable peer. Model 1 is then updated toward the stopped prediction of model 2, while the reverse imitation direction is not activated. Thus, only the locally weaker branch is pulled toward the locally stronger branch. The state \(m_1^{\mathrm{im}}(z)=0\) and \(m_1^{\mathrm{sup}}(z)=0\) corresponds to the case where model 1 is selected as the locally more reliable branch. Model 1 therefore acts only as a teacher at unit \(z\): it does not imitate model 2 and receives no loss contribution from that unit. Finally, \(m_1^{\mathrm{sup}}(z)=1\) indicates that peer imitation is not used at that unit. Model 1 is instead updated directly against the ground-truth target. The same rule applies symmetrically to model 2. This fallback regime covers units where the two branches are comparable, ambiguous, or share an error pattern for which peer imitation could reinforce a biased prediction.
+
+The precise meaning of this fallback regime is task-dependent. In operator learning, it corresponds to shared residual direction; in image classification, to the same correctness status; and in time-series forecasting, to horizon-wise errors lying within the margin \(\tau\). In all cases, the role of the masks is the same: the model learns from the better peer when a reliable local teacher exists, and otherwise learns from the ground truth.
+
+\subsection{Theoretical Analysis}
+\label{sec:theory}
+
+We give a single pointwise guarantee in the squared-loss case ($\ell(s,y)=\norm{s-y}_2^2$, $d(s,t)=\norm{s-t}_2^2$). It says that on every selectable unit where the SSML mask actually fires, one gradient step on the SSML branch loss strictly decreases the local supervised error.
+
+\begin{theorem}[Pointwise descent of the supervised error under one SSML gradient step]
+\label{thm:improvement}
+Fix a selectable unit $z$ on which the SSML mask is active, i.e., $m_1^{\mathrm{im}}(z)+m_1^{\mathrm{sup}}(z)=1$. Treating the local output value $s_1(z)$ as the variable, the SSML branch loss for model 1 at $z$ is
+\[
+L_1\bigl(s_1(z);z\bigr)
+=
+\tfrac{1}{2}\,m_1^{\mathrm{im}}(z)\,\lambda\,\norm{s_1(z)-s_2(z)}_2^2
+\;+\;
+\tfrac{1}{2}\,m_1^{\mathrm{sup}}(z)\,\norm{s_1(z)-y(z)}_2^2 .
+\]
+Consider one gradient step
+\[
+\tilde{s}_1(z)\;=\;s_1(z)\;-\;\eta\,\nabla_{s_1(z)} L_1\bigl(s_1(z);z\bigr) ,
+\]
+with effective contraction factor in $(0,1]$ ??namely $\eta\in(0,1]$ in the supervised case and $\eta\lambda\in(0,1]$ in the imitation case. Then the local supervised error strictly decreases,
+\[
+\norm{\tilde{s}_1(z)-y(z)}_2^2 \;<\; \norm{s_1(z)-y(z)}_2^2 ,
+\]
+in the imitation case unconditionally, and in the supervised case whenever $s_1(z)\neq y(z)$.
+\end{theorem}
+
+\begin{proof}
+\textit{Supervised case} ($m_1^{\mathrm{sup}}(z)=1$).
+$\nabla_{s_1(z)} L_1 = s_1(z)-y(z)$, so the gradient step gives $\tilde{s}_1(z) = (1-\eta)\,s_1(z) + \eta\,y(z)$. Hence $\tilde{s}_1(z)-y(z) = (1-\eta)(s_1(z)-y(z))$ and
+\[
+\norm{\tilde{s}_1(z)-y(z)}_2^2
+= (1-\eta)^2\,\norm{s_1(z)-y(z)}_2^2
+< \norm{s_1(z)-y(z)}_2^2
+\]
+for $\eta\in(0,1]$ and $s_1(z)\neq y(z)$.
+
+\textit{Imitation case} ($m_1^{\mathrm{im}}(z)=1$).
+$\nabla_{s_1(z)} L_1 = \lambda\bigl(s_1(z)-s_2(z)\bigr)$, so the gradient step gives $\tilde{s}_1(z) = (1-\eta\lambda)\,s_1(z) + \eta\lambda\,s_2(z)$. The SSML selection rule gives $\norm{s_2(z)-y(z)}_2^2 < \norm{s_1(z)-y(z)}_2^2$. With $\eta\lambda\in(0,1]$, convexity of $\norm{\cdot}_2^2$ yields
+\[
+\norm{\tilde{s}_1(z)-y(z)}_2^2
+\le
+(1-\eta\lambda)\,\norm{s_1(z)-y(z)}_2^2 + \eta\lambda\,\norm{s_2(z)-y(z)}_2^2
+< \norm{s_1(z)-y(z)}_2^2 .
+\]
+\end{proof}
+
+% \paragraph{Remark.}
+% Theorem~\ref{thm:improvement} treats the per-unit output value $s_1(z)$ as the variable. For a parameterized model $s_1(z;\theta_1)$ with local Jacobian $J_z=\partial s_1(z;\theta_1)/\partial\theta_1$, one gradient step in parameter space, $\theta_1\mapsto\theta_1-\eta\,\nabla_{\theta_1}L_1$, induces an output update
+% \[
+% \tilde{s}_1(z)-s_1(z) \;=\; -\eta\,J_z\,J_z^{\!\top}\,\nabla_{s_1(z)} L_1\bigl(s_1(z);z\bigr) \;+\; O(\eta^2) .
+% \]
+% When $J_z J_z^{\!\top}$ is positive definite ??for instance in an overparameterized or NTK regime ??the parameter-space step preserves the descent direction and Theorem~\ref{thm:improvement} extends to first order in $\eta$. On inactive units the corresponding branch loss is zero, so no parameter update is generated at $z$ and the cross-attraction that drives DML toward shared mistakes is structurally absent there as well.
+
+
+
+\section{Experiments}
+\label{sec:experiments}
+
+To empirically validate the theoretical guarantees of SSML, we design experiments that apply the same mutually exclusive partitioning logic across three distinct domains. Crucially, we minimize complex task-specific engineering; the SSML active set is fundamentally determined by the local supervised error and the sign-difference condition at the given $z$-unit.
+
+\subsection{Compared Methods}
+All three regimes are trained with the Adam optimizer \cite{kingma2015adam} under matched compute budgets and hyperparameters:
+\begin{itemize}
+    \item \textbf{Independent (Solo):} Trains each model architecture independently using only the standard supervised loss. This serves as the baseline for detecting negative transfer.
+    \item \textbf{Deep Mutual Learning (DML):} Trains the model pair jointly using a conventional always-on imitation loss alongside the supervised loss, representing the unconditional homogenization approach.
+    \item \textbf{SSML (Ours):} Applies the ground-truth-gated, mutually exclusive objective defined in Section~\ref{sec:ssml_framework}. Depending on the experiment, the pair can be homogeneous (same architectures) or heterogeneous (different architectures).
+\end{itemize}
+
+\subsection{Tasks and Models}
+We evaluate the task-agnostic generality of SSML across three domains, ordered by our initial motivation to solve DML's failure modes in dense regression, returning to its origins in classification, and extending to temporal sequences:
+
+\paragraph{Operator Learning.}
+We evaluate neural operator regression on Burgers' (1D) and Darcy Flow (2D) equations. The $z$-unit is a spatial point or block. We utilize FNO, DeepONet, and GNOT. Operator learning is highly susceptible to directional bias and homogenization, making the sign-difference condition $\mathcal{C}_{\text{diff}}(z)$ critical for preventing collapse.
+
+\paragraph{Image Classification.}
+We evaluate standard image recognition on CIFAR-10 and CIFAR-100 \cite{krizhevsky2009learning}. The $z$-unit is an individual image sample. We construct pairs using CNN architectures \cite{he2016resnet}---together with MLP-Mixer-style \cite{tolstikhin2021mlpmixer} or transformer-style \cite{dosovitskiy2021vit} alternatives---to test cross-bias knowledge transfer on DML's traditional domain. Imitation is applied via temperature-scaled KL-divergence.
+
+\paragraph{Time-Series Forecasting.}
+We evaluate multivariate forecasting on the ETTh1 dataset. The $z$-unit is defined as a specific time step (horizon) $t$. To preserve inter-channel dependencies, the local supervised error is aggregated across all feature channels at step $t$ before evaluating the divergence mask. We pair PatchTST and TSMixer architectures to evaluate collaboration between transformer-based and temporal mixing inductive biases.
+Crucially, sequence forecasting models are highly prone to rapid early overfitting and noisy initial predictions. This instability would amplify mis-selection by the imitation mask early in training. Therefore, to ensure a fair and stable evaluation, all three training regimes, Independent, DML, and SSML, utilize a brief warm-up phase of pure independent supervised training before any peer imitation mechanism is activated.
+
+\subsection{Evaluation Metrics}
+For time-series and operator learning, we report the Relative L2 Error or Mean Squared Error (MSE), where lower is better ($\downarrow$). For classification, we report top-1 accuracy, where higher is better ($\uparrow$). All reported values are aggregated over multiple random seeds, reporting the mean and standard deviation.
+
+\section{Results}
+\label{sec:results}
+
+The experimental results demonstrate that SSML consistently outperforms both Independent training and vanilla DML across all domains. We interpret these results through the lens of our theoretical analysis in Section~\ref{sec:theory}, focusing on the prevention of negative transfer, the synergy of heterogeneous models, and task-agnostic generality.
+
+\begin{table}[t]
+\centering
+\normalsize
+\setlength{\tabcolsep}{4pt}
+\caption{\textbf{Comprehensive Performance of Heterogeneous Pairings across Domains.} Each row reports the heterogeneous pair listed in the \emph{Pair} column. Regression rows report Relative L2 or MSE ($\downarrow$, lower is better); classification rows report Top-1 Accuracy in \% ($\uparrow$, higher is better). The last column reports the relative change of SSML against the Independent (Solo) baseline. Regression values (Burgers, Darcy, Weather, ETTh1) are reported with a uniform $\times 10^{-2}$ scaling for compactness. \emph{Abbreviations:} DON $=$ DeepONet, PT $=$ PatchTST, TM $=$ TSMixer. SSML consistently prevents the severe negative transfer observed in traditional DML (e.g., Burgers, Darcy) while unlocking significant synergistic gains across all tasks.}
+\label{tab:main_results}
+\begin{tabular}{llcccc}
+\toprule
+Dataset (Metric) & Pair & Independent & DML & SSML (Ours) & vs.\ Solo \\
+\midrule
+Burgers 1D (Rel-L2) & FNO+DON & $2.09{\pm}0.03$ & $3.80{\pm}0.08$ & $\mathbf{1.10{\pm}0.03}$ & $47.4\%\downarrow$ \\
+Darcy 2D (Rel-L2)   & FNO+DON & $8.91{\pm}0.21$ & $9.84{\pm}0.18$ & $\mathbf{8.60{\pm}0.19}$ & $3.5\%\downarrow$  \\
+\midrule
+CIFAR-10 (Acc.)  & CNN+MLP & $65.72{\pm}0.40$ & $67.02{\pm}0.40$ & $\mathbf{68.21{\pm}0.36}$ & $+2.49$ pt         \\
+CIFAR-100 (Acc.) & CNN+MLP & $30.85{\pm}0.90$ & $34.68{\pm}0.64$ & $\mathbf{35.65{\pm}0.12}$ & $+4.80$ pt         \\
+\midrule
+Weather (MSE) & PT+TM & $17.72{\pm}0.34$ & $16.84{\pm}0.18$ & $\mathbf{16.63{\pm}0.22}$ & $6.1\%\downarrow$  \\
+ETTh1 (MSE)   & PT+TM & $50.84{\pm}0.88$ & $45.11{\pm}0.56$ & $\mathbf{44.61{\pm}0.25}$ & $12.3\%\downarrow$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prevention of Co-adaptive Collapse}
+A central claim of our theoretical analysis is that always-on imitation (DML) induces co-adaptive collapse when models share the same error direction, leading to negative transfer. Our empirical results strongly corroborate this phenomenon, particularly in operator learning. 
+
+As shown in the top row of Figure \ref{fig:curves_operator}, pairing FNO and DeepONet via DML on Burgers 1D causes severe training destabilization; the DML curves (orange dotted) for both architectures fluctuate widely and rise, indicative of co-adaptive overfitting to a false consensus. DML severely degrades FNO performance to $0.0380$ Rel-L2 (vs. $0.0209$ Solo).
+
+In stark contrast, SSML successfully prevents this collapse. Because the mask deactivates peer imitation when neither model is reliably better, the false-consensus pull present in DML is structurally absent: both branches reduce to the supervised update toward the ground truth (Theorem~\ref{thm:improvement}, with $m^{\mathrm{im}}=0$ regime). Consequently, SSML (blue dashed) rigorously follows the supervised descent path, ensuring co-operative optimization that improves FNO to $0.0110$ Rel-L2 and confirming that selective decoupling is a necessary condition for safe mutual learning in deterministic regression.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{learning_curves_burgers1d.png}\\[2pt]
+\includegraphics[width=\textwidth]{learning_curves_darcy2d.png}
+\caption{\textbf{Validation Curves for Operator Learning (Burgers 1D \& Darcy 2D).} DML (orange dotted) suffers from severe co-adaptive divergence, notably in FNO and DeepONet pairings. SSML (blue dashed) strictly prevents this collapse, guiding the models toward stable supervised descent, consistent with the local improvement guarantee of Theorem~\ref{thm:improvement}.}
+\label{fig:curves_operator}
+\end{figure}
+
+\subsection{Synergy of Heterogeneous Models}
+While SSML improves performance even in homogeneous pairs, additional gains are commonly observed in heterogeneous configurations (different architectures), consistent with the local improvement guarantee of Theorem~\ref{thm:improvement}: pairing models with distinct inductive biases produces more units at which one peer is reliably better, so the imitation mask activates more often. The benefit is not uniform across tasks --- in a handful of rows (Appendix~\ref{app:ablation_pairing}) the homogeneous pair matches or marginally outperforms the heterogeneous one --- but the heterogeneous configuration is the more consistent option overall.
+
+As illustrated in the bottom row of Figure \ref{fig:curves_image} for CIFAR-100, pairing a CNN with an MLP-Mixer via SSML leverages the complementary nature of their inductive biases. While DML saturates or gives only modest gains over Solo, Hetero SSML (blue dashed) exhibits sustained, robust growth in accuracy, indicating that the divergent biases of the two branches can act as a cooperative force when the imitation channel is gated.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{learning_curves_cifar10.png}\\[2pt]
+\includegraphics[width=\textwidth]{learning_curves_cifar100.png}
+\caption{\textbf{Validation Curves for Image Classification (CIFAR-10 \& CIFAR-100).} Heterogeneous pairings (CNN+MLP) exhibit distinct synergy. While DML saturates prematurely, SSML maintains robust growth, consistent with the local improvement guarantee of Theorem~\ref{thm:improvement}.}
+\label{fig:curves_image}
+\end{figure}
+
+\subsection{Task-Agnostic Generality and Stability}
+Ultimately, the consistency of SSML across fundamentally different data domains?봧ncluding the temporal sequence domain?봯roves its task-agnostic generality.
+
+\paragraph{Stabilizing Early Training and Preventing Drift for Time Series.} 
+For time-series forecasting (e.g., ETTh1 and Weather), predictors are highly susceptible to early overfitting and late-stage drift. To prevent the models from prematurely converging to peer signals before establishing reliable supervised features, we implemented a conservative warmup strategy. Let $t_{\text{epoch}}$ be the current epoch and $T_{\text{warmup}}$ be the warmup duration (e.g., 5 epochs). We enforce a time-varying imitation weight $\lambda(t) = \lambda \cdot \ind{t_{\text{epoch}} > T_{\text{warmup}}}$, effectively setting the selection mask to zero for the first $T_{\text{warmup}}$ epochs.
+
+As shown in the top row of Figure \ref{fig:curves_timeseries}, this warmup strategy combined with the error-gating mechanism is critical. While DML uses the same supervised warmup but lacks ground-truth-gated selective routing afterwards, it shows signs of severe late-stage drift in PatchTST. SSML remains firmly grounded by the supervised objective during the warmup phase, and stabilizes the collaborative learning afterwards. For instance, in the ETTh1 task, DML severely degrades from a peak performance of $0.4511$ to a final-stage average of $0.4764$. In contrast, SSML maintains a highly stable trajectory, shifting only marginally from a peak of $0.4461$ to $0.4520$. By significantly narrowing this drift gap, SSML confirms that our dynamic gating mechanism reliably handles both early training instability and late-stage co-adaptation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{learning_curves_ETTh1.png}\\[2pt]
+\includegraphics[width=\textwidth]{learning_curves_Weather.png}
+\caption{\textbf{Validation Curves for Time-Series Forecasting (ETTh1 \& Weather).} A 5-epoch warmup establishes initial reliability. Post-warmup, DML (orange dotted) exhibits late-stage drift, whereas SSML (blue dashed) firmly stabilizes the collaborative learning process.}
+\label{fig:curves_timeseries}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Selection unit matters.}
+The experiments support the selection-unit view.
+For operator learning, the appropriate granularity may be spatial, block-level, or sample-level depending on the stability of the pair.
+For classification, the unit is naturally a sample, but class imbalance and confidence calibration become important in harder regimes such as CIFAR-100.
+For forecasting, useful peer information is horizon-dependent; forcing dense imitation can propagate late-horizon bias and worsen drift.
+
+\paragraph{Dynamic routing of the learning signal.}
+The consistent design choice across domains is that SSML partitions rather than mixes the objectives. It preserves the supervised task loss as a reliable fallback when peer signals are ambiguous, while gracefully pausing updates for the locally superior model. This mutually exclusive gating makes SSML a conservative and stable add-on to existing training pipelines. The method does not require the peer to be globally stronger; it only requires local regions where one branch is clearly more reliable than the other.
+
+A consolidated discussion of limitations, including the scope of the theoretical guarantee, label-availability requirements, and the absence of a full factorial ablation, is provided in the Weaknesses and Limitations paragraph of the Conclusion (Section~\ref{sec:conclusion}).
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper introduced Selective-Supervised Mutual Learning (SSML), a task-agnostic framework that uses the ground-truth supervised error as a reliability oracle to decide where and when peer imitation should be activated. By comparing local supervised errors at task-specific selectable units---spatial points or blocks in operator learning, samples in image classification, and forecast horizons in time-series forecasting---SSML dynamically partitions the training signal into a peer-imitation channel, a supervised channel, and a teacher mode. The pointwise descent guarantee established in Theorem~\ref{thm:improvement} formally clarifies why this gating mechanism cannot drag the locally stronger model toward an inferior peer, and the empirical study on six benchmark rows (Burgers, Darcy, CIFAR-10, CIFAR-100, ETTh1, Weather) corroborates this analysis: SSML numerically improves over independent training on every reported configuration and avoids the negative-transfer behaviour observed for vanilla deep mutual learning.
+
+\paragraph{Strengths.}
+The main strength of SSML is that it is structurally conservative. Because peer imitation is opened only at units where the peer has demonstrably smaller supervised error, the framework inherits the worst-case behaviour of plain supervised training even when one branch is consistently weaker---an empirically important property in operator learning, where indiscriminate imitation can cause severe collapse. The selection-unit formulation also makes the method largely independent of output type, so the same rule can be ported between scalar fields, class labels, and multi-step trajectories by changing only the indexing convention. From an engineering standpoint, SSML is a thin add-on to existing training pipelines: no auxiliary teacher, no separately tuned distillation backbone, and only a few hyperparameters (the imitation weight $\lambda$, a margin $\tau$ for forecasting, and an optional warm-up duration).
+
+\paragraph{Weaknesses and limitations.}
+SSML has practical limitations that should temper its use. The pointwise descent guarantee is stated in the squared-loss output-space setting and is most directly interpretable for the per-unit prediction; its extension to general task losses or parameter-space optimization relies on additional regularity (e.g., a well-conditioned local Jacobian). The selection rule itself requires the ground-truth target to be available at the same granularity as the unit~$z$, which makes the framework unsuitable in regimes where labels are sparse, weakly aligned, or unavailable for substantial parts of the input. The framework is also conservative by design: when both branches behave similarly, peer imitation is effectively disabled and the method reduces to independent supervised training, so the headline gains over a strong solo baseline can be small (as seen for Darcy 2D). Finally, although our experiments fix hyperparameters across tasks and report multi-seed standard deviations, we have not performed a full factorial ablation over $\lambda$, the warm-up duration, and the selectable-unit granularity, and the statistical margin is narrow for the operator-learning rows relative to their reported variance.
+
+\paragraph{Implications for the pattern recognition community.}
+For practitioners in pattern recognition, the takeaway is that ground-truth-gated peer distillation is a low-risk default for collaborative supervised training: it can be inserted into existing dense-prediction, classification, or temporal forecasting pipelines without redesigning the loss landscape, and it produces predictions that remain interpretable in terms of the original supervised objective. The unified selection-unit view also suggests a concrete design recipe for related collaborative-training methods: identify the unit at which local reliability is meaningful for the task, evaluate supervised error per unit, and route the imitation signal accordingly rather than batch-wide.
+
+\paragraph{Future work.}
+Several directions remain open. First, we plan to extend the framework to denser pattern-recognition tasks where the selectable unit is naturally structural rather than point-wise---semantic segmentation, instance segmentation, and object detection---using region-level or proposal-level units, and to evaluate the interaction with established structural distillation losses. Second, the current gating rule treats the supervised error as a hard threshold; relaxing it to a smooth, confidence-aware weighting (for example, via per-unit uncertainty estimates or noisy-label corrections) is a natural next step and may further stabilize training under label noise. Third, we will study extensions to more than two peers, including asymmetric pair-of-peers schedules and ensemble-style selection, and to settings with partially missing labels where the ground-truth oracle is only intermittently available. Finally, a broader theoretical analysis of how the selection mask interacts with generalization---in particular, whether SSML retains its descent guarantee in finite-sample, stochastic, and non-convex regimes---is left for future work. We hope these directions help position selection-aware peer distillation as a practical and analytically tractable component of the pattern recognition toolbox.
+
+% ==========================================
+% APPENDIX ?쒖옉
+% ==========================================
+\appendix
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\section{Detailed Experimental Setup}
+\label{app:setup}
+In this section, we provide the comprehensive details necessary to reproduce the experimental results presented in the main text. All models were implemented in PyTorch and trained under a rigorous evaluation procedure to ensure fair comparisons.
+
+\subsection{Network Architectures}
+We detail the exact neural network architectures used for the homogeneous and heterogeneous pairings across each domain. 
+
+\paragraph{Operator Learning (Burgers 1D \& Darcy 2D).}
+For the 1D and 2D PDEs, we evaluated three distinct neural operators:
+\begin{itemize}
+    \item \textbf{FNO:} The 1D FNO uses 2 spectral convolution layers with a channel width of 64, followed by a fully connected head projecting from 128 to 1. The 2D FNO (Darcy) is deeper, utilizing 4 FNO blocks with a channel width of 96 and Instance Normalization, followed by a similar projection head.
+    \item \textbf{DeepONet:} Both 1D and 2D implementations utilize a 3-hidden-layer MLP architecture for both the branch and trunk networks. The hidden dimension is fixed at 128, and each layer is followed by a GELU activation and Layer Normalization. For Burgers 1D, the branch input size is 1024, while for Darcy 2D, it is 4096 (flattened sensor measurements). The trunk inputs correspond to the spatial coordinates (1D or 2D).
+    \item \textbf{GNOT:} We employ a Transformer-based operator with an initial projection to a hidden dimension of 64. The latent processing uses 4 Transformer blocks ($d_{model}=64$, feed-forward dimension $256$, GELU activations, and Layer Normalization).
+\end{itemize}
+
+\paragraph{Image Classification (CIFAR-10 \& CIFAR-100).}
+To evaluate synergistic knowledge transfer, we paired convolutional networks with multi-layer perceptrons:
+\begin{itemize}
+    \item \textbf{CNN:} For CIFAR-10, we use a lightweight 2-block CNN ($3 \times 3$ convolutions with 24 and 48 filters), each followed by ReLU and $2 \times 2$ Max Pooling, concluding with a 128-dimensional linear classifier. For the more complex CIFAR-100 dataset, we employ a deeper 4-layer CNN (32, 32, 64, 64 filters) equipped with Batch Normalization, ReLU, and Dropout ($p=0.3$), followed by a 256-dimensional linear classifier.
+    \item \textbf{MLP:} The CIFAR-10 MLP features two hidden layers with 512 dimensions and ReLU activations. For CIFAR-100, the MLP is deepened using a 1024-dimensional architecture with Layer Normalization and Dropout ($p=0.2$).
+\end{itemize}
+
+\paragraph{Time-Series Forecasting (ETTh1 \& Weather).}
+For temporal modeling, both models process input sequences via Reversible Instance Normalization (RevIN) to mitigate distribution shift. The sequence look-back window is 336 (derived from the linear projection dimensions) and the forecast horizon is 96:
+\begin{itemize}
+    \item \textbf{PatchTST:} The input sequence is patchified using a linear embedding from length 16 to a dimension of 128. The core backbone is a Transformer Encoder comprising 3 layers ($d_{model}=128$, 8 heads, feed-forward dimension 256, GELU), followed by a flattening step and an MLP projection head (5248 $\rightarrow$ 256 $\rightarrow$ 96). Dropout ($p=0.1$) is applied throughout.
+    \item \textbf{TSMixer:} We implement a multi-layer perceptron mixer tailored for time series. It consists of 2 Mixer Blocks, where time-mixing operates on the 336-dimensional temporal axis, and channel-mixing operates on the feature dimension (7 for ETTh1, 20 for Weather). Each mixing step utilizes a single hidden layer with GELU and Dropout ($p=0.1$), followed by Layer Normalization. A linear head maps the 336 temporal dimensions to the 96 forecasting horizon.
+\end{itemize}
+
+
+\section{Ablation Study: Homogeneous vs. Heterogeneous Pairing}
+\label{app:ablation_pairing}
+While Section \ref{sec:results} highlights the pronounced synergy of heterogeneous pairings (Theorem~\ref{thm:improvement}), Tables~\ref{tab:app_operator}, \ref{tab:app_classification}, and \ref{tab:app_timeseries} provide a comprehensive ablation across all domain configurations.
+
+Empirically, heterogeneous pairing yields substantial gains for the relatively weaker architecture in the pair (e.g., DeepONet in Burgers 1D, MLP in CIFAR-100). The structurally distinct, stronger peer effectively guides the weaker model out of local minima. However, a practical trade-off emerges for the strictly stronger model in a highly imbalanced pair. Because SSML is strictly gated by the ground-truth error ($\ell_{\text{peer}}^{\text{sup}} < \ell_{\text{self}}^{\text{sup}}$), the stronger model rarely finds the weaker peer reliable enough to imitate. Consequently, the stronger model gracefully falls back to independent supervised optimization, maintaining stability rather than suffering negative transfer. This transparently validates the safety guarantee of SSML described in Section \ref{sec:ssml_framework}. In a few rows (Darcy FNO/GNOT, CIFAR-100 CNN, ETTh1 TSMixer) the homogeneous SSML pair is competitive with or marginally better than the heterogeneous pair, indicating that the benefit of heterogeneous pairing is task- and architecture-dependent rather than universal.
+
+%% Original bar-chart figure replaced by Tables \ref{tab:app_operator}--\ref{tab:app_timeseries}.
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=0.48\textwidth]{bar_comparison_burgers1d.png}
+% \includegraphics[width=0.48\textwidth]{bar_comparison_darcy2d.png} \\
+% \vspace{0.3cm}
+% \includegraphics[width=0.48\textwidth]{bar_comparison_cifar100.png}
+% \includegraphics[width=0.48\textwidth]{bar_comparison_cifar10.png} \\
+% \vspace{0.3cm}
+% \includegraphics[width=0.48\textwidth]{bar_comparison_ETTh1.png}
+% \includegraphics[width=0.48\textwidth]{bar_comparison_Weather.png}
+% \caption{\textbf{Comprehensive Bar Charts (Solo vs. Homo SSML vs. Hetero SSML).} Across all datasets, SSML consistently prevents negative transfer. The performance boost is most prominent for the weaker model in a heterogeneous pair, while the stronger model maintains safe, baseline-level performance due to the strict ground-truth gating mechanism.}
+% \label{fig:app_bar_all}
+% \end{figure}
+
+\begin{table}[htbp]
+\centering
+\normalsize
+\setlength{\tabcolsep}{1pt}
+\caption{\textbf{Operator Learning: Solo vs. Homogeneous and Heterogeneous SSML Pairings.} Relative L2 ($\downarrow$, values reported as $\times 10^{-2}$). The ``+X'' columns list the result obtained when the row architecture was paired with architecture X via SSML; ``$-$'' indicates the diagonal (self-pair, equivalent to Homo). Bold marks the best value in each row. DON denotes DeepONet.}
+\label{tab:app_operator}
+\begin{tabular}{llccccc}
+\toprule
+Dataset & Arch. & Solo & Homo & +FNO & +DON & +GNOT \\
+\midrule
+\multirow{3}{*}{Burgers 1D} & FNO  & $2.09{\pm}0.03$  & $1.44{\pm}0.04$  & $-$                       & $\mathbf{1.10{\pm}0.03}$  & $1.19{\pm}0.04$  \\
+                            & DON  & $12.46{\pm}0.72$ & $10.52{\pm}0.37$ & $\mathbf{10.08{\pm}0.36}$ & $-$                       & $10.97{\pm}1.07$ \\
+                            & GNOT & $22.58{\pm}7.63$ & $12.46{\pm}0.48$ & $\mathbf{11.72{\pm}0.48}$ & $11.74{\pm}1.72$          & $-$              \\
+\midrule
+\multirow{3}{*}{Darcy 2D}   & FNO  & $8.91{\pm}0.21$  & $\mathbf{8.29{\pm}0.20}$ & $-$                       & $8.60{\pm}0.19$  & $8.51{\pm}0.25$  \\
+                            & DON  & $18.53{\pm}0.24$ & $17.76{\pm}0.39$ & $\mathbf{17.24{\pm}0.36}$ & $-$                       & $18.09{\pm}0.46$ \\
+                            & GNOT & $23.33{\pm}0.84$ & $\mathbf{17.60{\pm}0.40}$ & $18.60{\pm}1.01$ & $18.25{\pm}1.36$          & $-$              \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\normalsize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Image Classification: Solo vs. Homogeneous and Heterogeneous SSML Pairings.} Top-1 Accuracy (\%, $\uparrow$). Bold marks the best value in each row.}
+\label{tab:app_classification}
+\begin{tabular}{llccc}
+\toprule
+Dataset & Architecture & Solo & Homo SSML & Hetero (CNN+MLP) \\
+\midrule
+\multirow{2}{*}{CIFAR-10}  & CNN & $65.72{\pm}0.40$ & $65.72{\pm}0.40$        & $\mathbf{68.21{\pm}0.36}$ \\
+                           & MLP & $58.26{\pm}0.21$ & $58.26{\pm}0.21$        & $\mathbf{60.00{\pm}0.24}$ \\
+\midrule
+\multirow{2}{*}{CIFAR-100} & CNN & $30.85{\pm}0.90$ & $\mathbf{36.24{\pm}0.32}$ & $35.65{\pm}0.12$          \\
+                           & MLP & $21.34{\pm}0.11$ & $21.85{\pm}0.09$        & $\mathbf{24.12{\pm}0.18}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\normalsize
+\setlength{\tabcolsep}{3pt}
+\caption{\textbf{Time-Series Forecasting: Solo vs. Homogeneous and Heterogeneous SSML Pairings.} MSE ($\downarrow$). PT and TM abbreviate PatchTST and TSMixer respectively. Bold marks the best value in each row.}
+\label{tab:app_timeseries}
+\begin{tabular}{llccc}
+\toprule
+Dataset & Architecture & Solo & Homo SSML & Hetero (PT+TM) \\
+\midrule
+\multirow{2}{*}{ETTh1}   & PatchTST & $0.5084{\pm}0.0088$ & $0.4772{\pm}0.0103$        & $\mathbf{0.4461{\pm}0.0025}$ \\
+                         & TSMixer  & $0.4946{\pm}0.0109$ & $\mathbf{0.4747{\pm}0.0042}$ & $0.4778{\pm}0.0124$         \\
+\midrule
+\multirow{2}{*}{Weather} & PatchTST & $0.1772{\pm}0.0034$ & $0.1690{\pm}0.0008$        & $\mathbf{0.1663{\pm}0.0022}$ \\
+                         & TSMixer  & $0.1767{\pm}0.0016$ & $0.1709{\pm}0.0018$        & $\mathbf{0.1676{\pm}0.0013}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section*{CRediT authorship contribution statement}
+\textbf{Geunseo Park}: Conceptualization, Software, Validation, Formal analysis, Investigation, Data curation,Methodology, Writing -- original draft, Writing -- review \& editing.
+\textbf{Namkyeong Cho}: Conceptualization,  Visualization, Formal analysis, Investigation, Writing -- original draft, Writing -- review \& editing, Funding acquisition.
+\textbf{Hyung Ju Hwang}: Conceptualization, Supervision, Project administration, Funding acquisition, Writing -- review \& editing.
+Geunseo Park and Namkyeong Cho contributed equally to this work.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Acknowledgements}
+Hyung Ju Hwang was supported by the National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (No. RS-2023-00219980 and RS-2022-00165268) and by Institute for Information \& Communications Technology Promotion (IITP) grant funded by the Korea government (MSIP) (No.2019-0-01906, Artificial Intelligence Graduate School Program (POSTECH)).
+Namkyeong Cho was supported by the National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (RS-2026-25499800)
+
+
+\section*{Data availability}
+The experimental code and pretrained models supporting this study will be released in a public repository upon acceptance. All datasets used (Burgers, Darcy, CIFAR-10, CIFAR-100, ETTh1, Weather) are publicly available from their original sources.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this manuscript, the authors used Anthropic Claude (Claude Opus 4.7) for language editing, LaTeX formatting and structural reorganization, and integration of locally generated experimental result artifacts.
+The authors reviewed and edited the content as needed, and acknowledge that generative AI tools are aids only; the responsibility for the content of the publication remains entirely with the authors.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\clearpage
+\end{document}
+

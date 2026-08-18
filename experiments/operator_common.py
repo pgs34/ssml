@@ -1,0 +1,364 @@
+import copy
+import os
+from typing import Dict, List, Literal, Mapping, Optional, Tuple
+
+import numpy as np
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader
+from tqdm import tqdm
+
+from src.datasets.burgers import get_dataset_loader as get_burgers_dataset_loader
+from src.evaluation import evaluate
+from src.models.factory import ModelType, ProblemType, build_model
+from src.trainers.dml import dml
+from src.trainers.finetune import fine_tune
+from src.trainers.studygroup import studygroup
+from src.utils import save_results, set_seed
+
+os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+
+OperatorDatasetName = Literal["burgers", "darcy"]
+
+BASELINE_FIELDNAMES = ["best", "train_curve", "test_curve"]
+PAIR_FIELDNAMES = ["best1", "train_curve1", "test_curve1", "best2", "train_curve2", "test_curve2"]
+
+MODEL_EXPERIMENTS: List[Tuple[str, ModelType]] = [
+    ("fno", "FNO"),
+    ("deeponet", "DeepONet"),
+    ("gnot", "GNOT"),
+]
+MODEL_PAIRS: List[Tuple[str, ModelType, ModelType]] = [
+    ("fno_fno", "FNO", "FNO"),
+    ("fno_deeponet", "FNO", "DeepONet"),
+    ("fno_gnot", "FNO", "GNOT"),
+    ("deeponet_deeponet", "DeepONet", "DeepONet"),
+    ("deeponet_gnot", "DeepONet", "GNOT"),
+    ("gnot_gnot", "GNOT", "GNOT"),
+]
+
+
+def _problem_name(dataset_name: OperatorDatasetName) -> ProblemType:
+    return "darcy" if dataset_name == "darcy" else "burgers"
+
+
+def _resolution(dataset_name: OperatorDatasetName) -> int:
+    return 64 if dataset_name == "darcy" else 1024
+
+
+def _batch_size(dataset_name: OperatorDatasetName) -> int:
+    return 16 if dataset_name == "darcy" else 32
+
+
+def _loaders(dataset_name: OperatorDatasetName, seed: int) -> Tuple[DataLoader, DataLoader]:
+    if dataset_name == "darcy":
+        from src.datasets.darcy import get_dataset_loader as get_darcy_dataset_loader
+
+        train_loader, test_loader, _, _ = get_darcy_dataset_loader(
+            "DarcyFlow",
+            batch_size=_batch_size(dataset_name),
+            seed=seed,
+        )
+        return train_loader, test_loader
+
+    train_loader, test_loader, _, _ = get_burgers_dataset_loader(
+        "Burgers",
+        batch_size=_batch_size(dataset_name),
+        seed=seed,
+    )
+    return train_loader, test_loader
+
+
+def initial_operator_model_states(
+    dataset_name: OperatorDatasetName,
+) -> Dict[ModelType, Mapping[str, torch.Tensor]]:
+    set_seed(0)
+    problem = _problem_name(dataset_name)
+    resolution = _resolution(dataset_name)
+    return {
+        "FNO": copy.deepcopy(build_model("FNO", problem=problem, resolution=resolution).state_dict()),
+        "DeepONet": copy.deepcopy(
+            build_model("DeepONet", problem=problem, resolution=resolution).state_dict()
+        ),
+        "GNOT": copy.deepcopy(build_model("GNOT", problem=problem, resolution=resolution).state_dict()),
+    }
+
+
+def run_operator_baseline_experiment(
+    dataset_name: OperatorDatasetName,
+    seed: int,
+    model_type: ModelType = "FNO",
+    epochs: int = 1000,
+    initial_state: Optional[Mapping[str, torch.Tensor]] = None,
+) -> Dict[str, object]:
+    set_seed(seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    train_loader, test_loader = _loaders(dataset_name, seed)
+
+    model = build_model(model_type, problem=_problem_name(dataset_name), resolution=_resolution(dataset_name))
+    if initial_state is not None:
+        model.load_state_dict(initial_state)
+    model = model.to(device)
+
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+    criterion = nn.MSELoss()
+    train_curve = []
+    test_curve = []
+    best_test = float("inf")
+
+    for _ in tqdm(range(epochs)):
+        model, _, train_loss = fine_tune(
+            model,
+            optimizer,
+            criterion,
+            train_loader,
+            lr=1e-3,
+            device=device,
+        )
+        test_error = evaluate(model, test_loader, device)
+        train_curve.append(train_loss)
+        test_curve.append(test_error)
+        best_test = min(best_test, test_error)
+
+    return {
+        "best": best_test,
+        "train_curve": np.array(train_curve),
+        "test_curve": np.array(test_curve),
+    }
+
+
+def run_operator_ssml_experiment(
+    dataset_name: OperatorDatasetName,
+    seed: int,
+    model1_type: ModelType = "FNO",
+    model2_type: ModelType = "FNO",
+    epochs: int = 1000,
+    initial_states: Optional[Mapping[ModelType, Mapping[str, torch.Tensor]]] = None,
+) -> Dict[str, object]:
+    return _run_operator_pair_experiment(
+        dataset_name,
+        seed,
+        model1_type,
+        model2_type,
+        epochs,
+        initial_states,
+        method="ssml",
+    )
+
+
+def run_operator_dml_experiment(
+    dataset_name: OperatorDatasetName,
+    seed: int,
+    model1_type: ModelType = "FNO",
+    model2_type: ModelType = "FNO",
+    epochs: int = 1000,
+    initial_states: Optional[Mapping[ModelType, Mapping[str, torch.Tensor]]] = None,
+) -> Dict[str, object]:
+    return _run_operator_pair_experiment(
+        dataset_name,
+        seed,
+        model1_type,
+        model2_type,
+        epochs,
+        initial_states,
+        method="dml",
+    )
+
+
+def run_all_operator_experiments(
+    seed: int,
+    dataset_name: OperatorDatasetName,
+    epochs: int = 1000,
+) -> Dict[str, Dict[str, object]]:
+    model_states = initial_operator_model_states(dataset_name)
+    results: Dict[str, Dict[str, object]] = {}
+
+    for name, model_type in MODEL_EXPERIMENTS:
+        results[f"baseline_{name}"] = run_operator_baseline_experiment(
+            dataset_name,
+            seed,
+            model_type=model_type,
+            epochs=epochs,
+            initial_state=model_states[model_type],
+        )
+
+    for name, model1_type, model2_type in MODEL_PAIRS:
+        results[f"ssml_{name}"] = run_operator_ssml_experiment(
+            dataset_name,
+            seed,
+            model1_type=model1_type,
+            model2_type=model2_type,
+            epochs=epochs,
+            initial_states=model_states,
+        )
+        results[f"dml_{name}"] = run_operator_dml_experiment(
+            dataset_name,
+            seed,
+            model1_type=model1_type,
+            model2_type=model2_type,
+            epochs=epochs,
+            initial_states=model_states,
+        )
+
+    return results
+
+
+def _run_operator_pair_experiment(
+    dataset_name: OperatorDatasetName,
+    seed: int,
+    model1_type: ModelType,
+    model2_type: ModelType,
+    epochs: int,
+    initial_states: Optional[Mapping[ModelType, Mapping[str, torch.Tensor]]],
+    method: Literal["ssml", "dml"],
+) -> Dict[str, object]:
+    set_seed(seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    train_loader, test_loader = _loaders(dataset_name, seed)
+    problem = _problem_name(dataset_name)
+    resolution = _resolution(dataset_name)
+
+    model1 = build_model(model1_type, problem=problem, resolution=resolution)
+    model2 = build_model(model2_type, problem=problem, resolution=resolution)
+    if initial_states is not None:
+        model1.load_state_dict(initial_states[model1_type])
+        model2.load_state_dict(initial_states[model2_type])
+    model1 = model1.to(device)
+    model2 = model2.to(device)
+
+    optimizer1 = torch.optim.Adam(model1.parameters(), lr=1e-3, weight_decay=1e-4)
+    optimizer2 = torch.optim.Adam(model2.parameters(), lr=1e-3, weight_decay=1e-4)
+    criterion = nn.MSELoss()
+    distillation_loss_fn = nn.MSELoss()
+
+    train_curve1 = []
+    test_curve1 = []
+    best_test1 = float("inf")
+    train_curve2 = []
+    test_curve2 = []
+    best_test2 = float("inf")
+
+    for _ in tqdm(range(epochs)):
+        if method == "ssml":
+            model1, model2, _, _, train_loss1, train_loss2 = studygroup(
+                model1,
+                model2,
+                optimizer1,
+                optimizer2,
+                criterion,
+                train_loader,
+                lr=1e-3,
+                device=device,
+            )
+        else:
+            model1, model2, _, _, train_loss1, train_loss2 = dml(
+                model1,
+                model2,
+                optimizer1,
+                optimizer2,
+                criterion,
+                distillation_loss_fn,
+                train_loader,
+                device=device,
+                alpha=0.5,
+            )
+
+        test_error1 = evaluate(model1, test_loader, device)
+        test_error2 = evaluate(model2, test_loader, device)
+        train_curve1.append(train_loss1)
+        test_curve1.append(test_error1)
+        best_test1 = min(best_test1, test_error1)
+        train_curve2.append(train_loss2)
+        test_curve2.append(test_error2)
+        best_test2 = min(best_test2, test_error2)
+
+    return {
+        "best1": best_test1,
+        "train_curve1": np.array(train_curve1),
+        "test_curve1": np.array(test_curve1),
+        "best2": best_test2,
+        "train_curve2": np.array(train_curve2),
+        "test_curve2": np.array(test_curve2),
+    }
+
+
+def run_operator_baseline_suite(
+    dataset_name: OperatorDatasetName,
+    result_dir: str,
+    epochs: int = 1000,
+) -> None:
+    seeds = [0, 1, 2, 3, 4]
+    model_states = initial_operator_model_states(dataset_name)
+
+    for name, model_type in MODEL_EXPERIMENTS:
+        results: List[Dict[str, object]] = []
+        for seed in tqdm(seeds):
+            results.append(
+                run_operator_baseline_experiment(
+                    dataset_name,
+                    seed,
+                    model_type=model_type,
+                    epochs=epochs,
+                    initial_state=model_states[model_type],
+                )
+            )
+        save_results(os.path.join(result_dir, f"experiment_results_{name}.csv"), results, BASELINE_FIELDNAMES)
+
+
+def run_operator_ssml_suite(
+    dataset_name: OperatorDatasetName,
+    result_dir: str,
+    epochs: int = 1000,
+) -> None:
+    seeds = [0, 1, 2, 3, 4]
+    model_states = initial_operator_model_states(dataset_name)
+
+    for name, model1_type, model2_type in MODEL_PAIRS:
+        results: List[Dict[str, object]] = []
+        for seed in tqdm(seeds):
+            results.append(
+                run_operator_ssml_experiment(
+                    dataset_name,
+                    seed,
+                    model1_type=model1_type,
+                    model2_type=model2_type,
+                    epochs=epochs,
+                    initial_states=model_states,
+                )
+            )
+        save_results(os.path.join(result_dir, f"experiment_results_{name}.csv"), results, PAIR_FIELDNAMES)
+
+
+def run_operator_dml_suite(
+    dataset_name: OperatorDatasetName,
+    result_dir: str,
+    epochs: int = 1000,
+) -> None:
+    seeds = [0, 1, 2, 3, 4]
+    model_states = initial_operator_model_states(dataset_name)
+
+    for name, model1_type, model2_type in MODEL_PAIRS:
+        results: List[Dict[str, object]] = []
+        for seed in tqdm(seeds):
+            results.append(
+                run_operator_dml_experiment(
+                    dataset_name,
+                    seed,
+                    model1_type=model1_type,
+                    model2_type=model2_type,
+                    epochs=epochs,
+                    initial_states=model_states,
+                )
+            )
+        save_results(os.path.join(result_dir, f"experiment_results_{name}_dml.csv"), results, PAIR_FIELDNAMES)
+
+
+def run_all_operator_suites(
+    dataset_name: OperatorDatasetName,
+    result_dir: str,
+    epochs: int = 1000,
+) -> None:
+    run_operator_baseline_suite(dataset_name, result_dir, epochs=epochs)
+    run_operator_ssml_suite(dataset_name, result_dir, epochs=epochs)
+    run_operator_dml_suite(dataset_name, result_dir, epochs=epochs)
+    print("CSV files saved.")

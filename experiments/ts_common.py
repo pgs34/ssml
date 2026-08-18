@@ -1,0 +1,291 @@
+import copy
+import os
+from typing import Dict, List, Optional
+
+import numpy as np
+import torch
+import torch.nn as nn
+from tqdm import tqdm
+
+from src.datasets.time_series import TSDatasetName, get_ts_loader
+from src.models.time_series import build_ts_model
+from src.trainers.time_series import train_pair_ts, train_single_ts
+from src.utils import save_results, set_seed
+
+os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+
+SINGLE_FIELDNAMES = ["best_mse", "best_val", "train_curve", "val_curve", "test_curve"]
+PAIR_FIELDNAMES = [
+    "best_mse1",
+    "best_val1",
+    "train_curve1",
+    "val_curve1",
+    "test_curve1",
+    "best_mse2",
+    "best_val2",
+    "train_curve2",
+    "val_curve2",
+    "test_curve2",
+]
+
+
+def run_all_ts_experiments(
+    seed: int,
+    dataset_name: TSDatasetName,
+    seq_len: int = 336,
+    pred_len: int = 96,
+    epochs: int = 100,
+    batch_size: int = 64,
+    data_root: Optional[str] = None,
+    auto_download: bool = True,
+    n_vars_limit: Optional[int] = None,
+) -> Dict[str, Dict[str, object]]:
+    set_seed(seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    train_loader, val_loader, test_loader, n_vars = get_ts_loader(
+        dataset_name,
+        batch_size=batch_size,
+        seq_len=seq_len,
+        pred_len=pred_len,
+        data_root=data_root,
+        auto_download=auto_download,
+        n_vars_limit=n_vars_limit,
+    )
+
+    set_seed(seed)
+    init_pt = build_ts_model("PatchTST", n_vars, seq_len, pred_len).to(device)
+    init_tm = build_ts_model("TSMixer", n_vars, seq_len, pred_len).to(device)
+    criterion = nn.MSELoss()
+
+    result_pt = _run_single(
+        copy.deepcopy(init_pt),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/PatchTST/seed{seed}",
+    )
+    result_tm = _run_single(
+        copy.deepcopy(init_tm),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/TSMixer/seed{seed}",
+    )
+
+    result_ssml_pt_pt = _run_pair(
+        "ssml",
+        copy.deepcopy(init_pt),
+        copy.deepcopy(init_pt),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/PT+PT_SSML/seed{seed}",
+    )
+    result_ssml_tm_tm = _run_pair(
+        "ssml",
+        copy.deepcopy(init_tm),
+        copy.deepcopy(init_tm),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/TM+TM_SSML/seed{seed}",
+    )
+    result_ssml_pt_tm = _run_pair(
+        "ssml",
+        copy.deepcopy(init_pt),
+        copy.deepcopy(init_tm),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/PT+TM_SSML/seed{seed}",
+    )
+    result_dml_pt_pt = _run_pair(
+        "dml",
+        copy.deepcopy(init_pt),
+        copy.deepcopy(init_pt),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/PT+PT_DML/seed{seed}",
+    )
+    result_dml_tm_tm = _run_pair(
+        "dml",
+        copy.deepcopy(init_tm),
+        copy.deepcopy(init_tm),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/TM+TM_DML/seed{seed}",
+    )
+    result_dml_pt_tm = _run_pair(
+        "dml",
+        copy.deepcopy(init_pt),
+        copy.deepcopy(init_tm),
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        f"{dataset_name}/PT+TM_DML/seed{seed}",
+    )
+
+    return {
+        "solo_pt": result_pt,
+        "solo_tm": result_tm,
+        "ssml_pt_pt": result_ssml_pt_pt,
+        "ssml_tm_tm": result_ssml_tm_tm,
+        "ssml_pt_tm": result_ssml_pt_tm,
+        "dml_pt_pt": result_dml_pt_pt,
+        "dml_tm_tm": result_dml_tm_tm,
+        "dml_pt_tm": result_dml_pt_tm,
+    }
+
+
+def run_ts_suite(
+    dataset_name: TSDatasetName,
+    result_dir: str,
+    epochs: int = 100,
+    data_root: Optional[str] = None,
+    auto_download: bool = True,
+) -> None:
+    seeds = [0, 1, 2, 3, 4]
+    all_results = []
+
+    for seed in tqdm(seeds, desc="seeds"):
+        all_results.append(
+            run_all_ts_experiments(
+                seed,
+                dataset_name=dataset_name,
+                epochs=epochs,
+                batch_size=64,
+                data_root=data_root,
+                auto_download=auto_download,
+            )
+        )
+
+    result_groups = {
+        "patchtst100.csv": [r["solo_pt"] for r in all_results],
+        "tsmixer100.csv": [r["solo_tm"] for r in all_results],
+        "patchtst_patchtst_ssml100.csv": [r["ssml_pt_pt"] for r in all_results],
+        "tsmixer_tsmixer_ssml100.csv": [r["ssml_tm_tm"] for r in all_results],
+        "patchtst_tsmixer_ssml100.csv": [r["ssml_pt_tm"] for r in all_results],
+        "patchtst_patchtst_dml100.csv": [r["dml_pt_pt"] for r in all_results],
+        "tsmixer_tsmixer_dml100.csv": [r["dml_tm_tm"] for r in all_results],
+        "patchtst_tsmixer_dml100.csv": [r["dml_pt_tm"] for r in all_results],
+    }
+
+    for filename, results in result_groups.items():
+        fieldnames = SINGLE_FIELDNAMES if "patchtst100.csv" == filename or "tsmixer100.csv" == filename else PAIR_FIELDNAMES
+        save_results(os.path.join(result_dir, filename), results, fieldnames)
+
+    _print_summary(all_results)
+    print("CSV files saved.")
+
+
+def _run_single(
+    model: nn.Module,
+    criterion: nn.Module,
+    train_loader,
+    val_loader,
+    test_loader,
+    epochs: int,
+    device: torch.device,
+    desc: str,
+) -> Dict[str, object]:
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+    return train_single_ts(
+        model,
+        optimizer,
+        scheduler,
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        desc,
+    )
+
+
+def _run_pair(
+    mode: str,
+    model1: nn.Module,
+    model2: nn.Module,
+    criterion: nn.Module,
+    train_loader,
+    val_loader,
+    test_loader,
+    epochs: int,
+    device: torch.device,
+    desc: str,
+) -> Dict[str, object]:
+    optimizer1 = torch.optim.Adam(model1.parameters(), lr=1e-3, weight_decay=1e-4)
+    optimizer2 = torch.optim.Adam(model2.parameters(), lr=1e-3, weight_decay=1e-4)
+    scheduler1 = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer1, T_max=epochs)
+    scheduler2 = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer2, T_max=epochs)
+    return train_pair_ts(
+        mode,
+        model1,
+        model2,
+        optimizer1,
+        optimizer2,
+        scheduler1,
+        scheduler2,
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        desc,
+    )
+
+
+def _print_summary(all_results: List[Dict[str, Dict[str, object]]]) -> None:
+    results_patchtst = [r["solo_pt"] for r in all_results]
+    results_tsmixer = [r["solo_tm"] for r in all_results]
+    results_pt_pt = [r["ssml_pt_pt"] for r in all_results]
+    results_tm_tm = [r["ssml_tm_tm"] for r in all_results]
+    results_pt_tm = [r["ssml_pt_tm"] for r in all_results]
+    results_pt_pt_dml = [r["dml_pt_pt"] for r in all_results]
+    results_tm_tm_dml = [r["dml_tm_tm"] for r in all_results]
+    results_pt_tm_dml = [r["dml_pt_tm"] for r in all_results]
+
+    print("Warmup-best MSE summary (validation selection starts after epoch 5).")
+    print(f"PatchTST solo : {np.mean([r['best_mse'] for r in results_patchtst]):.4f}")
+    print(f"TSMixer  solo : {np.mean([r['best_mse'] for r in results_tsmixer]):.4f}")
+    print(f"PT+PT SSML PT-1 : {np.mean([r['best_mse1'] for r in results_pt_pt]):.4f}")
+    print(f"PT+PT SSML PT-2 : {np.mean([r['best_mse2'] for r in results_pt_pt]):.4f}")
+    print(f"TM+TM SSML TM-1 : {np.mean([r['best_mse1'] for r in results_tm_tm]):.4f}")
+    print(f"TM+TM SSML TM-2 : {np.mean([r['best_mse2'] for r in results_tm_tm]):.4f}")
+    print(f"PT+TM SSML PT : {np.mean([r['best_mse1'] for r in results_pt_tm]):.4f}")
+    print(f"PT+TM SSML TM : {np.mean([r['best_mse2'] for r in results_pt_tm]):.4f}")
+    print(f"PT+PT DML PT-1 : {np.mean([r['best_mse1'] for r in results_pt_pt_dml]):.4f}")
+    print(f"PT+PT DML PT-2 : {np.mean([r['best_mse2'] for r in results_pt_pt_dml]):.4f}")
+    print(f"TM+TM DML TM-1 : {np.mean([r['best_mse1'] for r in results_tm_tm_dml]):.4f}")
+    print(f"TM+TM DML TM-2 : {np.mean([r['best_mse2'] for r in results_tm_tm_dml]):.4f}")
+    print(f"PT+TM DML PT : {np.mean([r['best_mse1'] for r in results_pt_tm_dml]):.4f}")
+    print(f"PT+TM DML TM : {np.mean([r['best_mse2'] for r in results_pt_tm_dml]):.4f}")
