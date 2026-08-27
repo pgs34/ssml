@@ -21,8 +21,14 @@ LINE_STYLE = {
     "solo": {"color": "#555555", "linestyle": "-", "linewidth": 2.0},
     "ssml": {"color": "#4C72B0", "linestyle": "--", "linewidth": 2.0},
     "dml": {"color": "#DD8452", "linestyle": ":", "linewidth": 2.2},
+    "td": {"color": "#8172B3", "linestyle": "-.", "linewidth": 2.0},
 }
-BAR_COLORS = ["#777777", "#55A868", "#4C72B0"]
+BAR_COLOR_BY_LABEL = {
+    "Solo": "#777777",
+    "DML": "#DD8452",
+    "TD-KD": "#8172B3",
+    "SSML (Ours)": "#4C72B0",
+}
 
 
 @dataclass(frozen=True)
@@ -65,6 +71,8 @@ def pair_filenames(stem: str, method: str) -> List[str]:
         ]
     if method == "dml":
         return [f"experiment_results_{stem}_dml.csv"]
+    if method == "td":
+        return [f"experiment_results_{stem}_td.csv"]
     raise ValueError(f"Unknown method: {method}")
 
 
@@ -98,6 +106,25 @@ def load_pair_results(
         "No result file found for "
         f"{method.upper()} {models[0]}+{models[1]} in {result_dir}"
     )
+
+
+def optional_load_results(path: Path) -> Optional[pd.DataFrame]:
+    if not path.exists():
+        return None
+    return load_results(path)
+
+
+def optional_load_pair_results(
+    result_dir: Path,
+    method: str,
+    models: Tuple[str, str],
+    stem: str,
+    reverse_stem: Optional[str] = None,
+) -> Optional[PairData]:
+    try:
+        return load_pair_results(result_dir, method, models, stem, reverse_stem)
+    except FileNotFoundError:
+        return None
 
 
 def mean_std(values: Sequence[float]) -> Tuple[float, float]:
@@ -140,10 +167,23 @@ def add_row(
     ssml: Tuple[float, float],
     scale: float,
     higher_is_better: bool,
+    td: Optional[Tuple[float, float]] = None,
 ) -> None:
     solo_m, solo_s = solo
     dml_m, dml_s = dml
     ssml_m, ssml_s = ssml
+    if td is None:
+        td_m, td_s = np.nan, np.nan
+        td_change_label = ""
+    else:
+        td_m, td_s = td
+        if higher_is_better:
+            td_change = (ssml_m - td_m) * scale
+            td_change_label = f"+{td_change:.2f} pt"
+        else:
+            td_change = (td_m - ssml_m) / td_m * 100.0
+            td_change_label = f"{td_change:.1f}% down"
+
     if higher_is_better:
         change = (ssml_m - solo_m) * scale
         change_label = f"+{change:.2f} pt"
@@ -160,9 +200,12 @@ def add_row(
             "independent_std": solo_s * scale,
             "dml_mean": dml_m * scale,
             "dml_std": dml_s * scale,
+            "td_mean": td_m * scale,
+            "td_std": td_s * scale,
             "ssml_mean": ssml_m * scale,
             "ssml_std": ssml_s * scale,
             "vs_solo": change_label,
+            "vs_td": td_change_label,
         }
     )
 
@@ -187,6 +230,13 @@ def build_main_table(results_root: Path) -> pd.DataFrame:
             "fno_deeponet",
             reverse_stem="deeponet_fno",
         )
+        td = optional_load_pair_results(
+            result_dir,
+            "td",
+            ("FNO", "DeepONet"),
+            "fno_deeponet",
+            reverse_stem="deeponet_fno",
+        )
         add_row(
             rows,
             label,
@@ -197,6 +247,11 @@ def build_main_table(results_root: Path) -> pd.DataFrame:
             best_from_column(ssml.df, f"best{ssml.model_column['FNO']}"),
             scale=100.0,
             higher_is_better=False,
+            td=(
+                best_from_column(td.df, f"best{td.model_column['FNO']}")
+                if td is not None
+                else None
+            ),
         )
 
     for dataset in ["cifar10", "cifar100"]:
@@ -216,6 +271,13 @@ def build_main_table(results_root: Path) -> pd.DataFrame:
             "cnn_mlp",
             reverse_stem="mlp_cnn",
         )
+        td = optional_load_pair_results(
+            result_dir,
+            "td",
+            ("CNN", "MLP"),
+            "cnn_mlp",
+            reverse_stem="mlp_cnn",
+        )
         add_row(
             rows,
             dataset.upper(),
@@ -226,6 +288,11 @@ def build_main_table(results_root: Path) -> pd.DataFrame:
             best_from_column(ssml.df, f"best{ssml.model_column['CNN']}"),
             scale=100.0,
             higher_is_better=True,
+            td=(
+                best_from_column(td.df, f"best{td.model_column['CNN']}")
+                if td is not None
+                else None
+            ),
         )
 
     for dataset in ["Weather", "ETTh1"]:
@@ -233,6 +300,7 @@ def build_main_table(results_root: Path) -> pd.DataFrame:
         solo = warmup_best(load_results(result_dir / "patchtst100.csv"), "val_curve", "test_curve")
         ssml = load_results(result_dir / "patchtst_tsmixer_ssml100.csv")
         dml = load_results(result_dir / "patchtst_tsmixer_dml100.csv")
+        td = optional_load_results(result_dir / "patchtst_tsmixer_td100.csv")
         add_row(
             rows,
             dataset,
@@ -243,6 +311,7 @@ def build_main_table(results_root: Path) -> pd.DataFrame:
             warmup_best(ssml, "val_curve1", "test_curve1"),
             scale=100.0,
             higher_is_better=False,
+            td=warmup_best(td, "val_curve1", "test_curve1") if td is not None else None,
         )
 
     return pd.DataFrame(rows)
@@ -310,24 +379,40 @@ def plot_operator_dataset(dataset: str, results_root: Path, figure_dir: Path) ->
         "fno_deeponet",
         reverse_stem="deeponet_fno",
     )
+    td = optional_load_pair_results(
+        result_dir,
+        "td",
+        ("FNO", "DeepONet"),
+        "fno_deeponet",
+        reverse_stem="deeponet_fno",
+    )
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharex=True)
     for ax, model_name in zip(axes, ["FNO", "DeepONet"]):
         plot_line(ax, baselines[model_name], "test_curve", "Solo", "solo", start_epoch=200)
         plot_line(
             ax,
-            ssml.df,
-            f"test_curve{ssml.model_column[model_name]}",
-            "SSML (Ours)",
-            "ssml",
-            start_epoch=200,
-        )
-        plot_line(
-            ax,
             dml.df,
             f"test_curve{dml.model_column[model_name]}",
             "DML",
             "dml",
+            start_epoch=200,
+        )
+        if td is not None:
+            plot_line(
+                ax,
+                td.df,
+                f"test_curve{td.model_column[model_name]}",
+                "TD-KD",
+                "td",
+                start_epoch=200,
+            )
+        plot_line(
+            ax,
+            ssml.df,
+            f"test_curve{ssml.model_column[model_name]}",
+            "SSML (Ours)",
+            "ssml",
             start_epoch=200,
         )
         ax.set_title(model_name)
@@ -357,23 +442,38 @@ def plot_image_dataset(dataset: str, results_root: Path, figure_dir: Path) -> No
         "cnn_mlp",
         reverse_stem="mlp_cnn",
     )
+    td = optional_load_pair_results(
+        result_dir,
+        "td",
+        ("CNN", "MLP"),
+        "cnn_mlp",
+        reverse_stem="mlp_cnn",
+    )
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharex=True)
     for ax, model_name in zip(axes, ["CNN", "MLP"]):
         plot_line(ax, baselines[model_name], "test_curve", "Solo", "solo")
         plot_line(
             ax,
-            ssml.df,
-            f"test_curve{ssml.model_column[model_name]}",
-            "SSML (Ours)",
-            "ssml",
-        )
-        plot_line(
-            ax,
             dml.df,
             f"test_curve{dml.model_column[model_name]}",
             "DML",
             "dml",
+        )
+        if td is not None:
+            plot_line(
+                ax,
+                td.df,
+                f"test_curve{td.model_column[model_name]}",
+                "TD-KD",
+                "td",
+            )
+        plot_line(
+            ax,
+            ssml.df,
+            f"test_curve{ssml.model_column[model_name]}",
+            "SSML (Ours)",
+            "ssml",
         )
         ax.set_title(model_name)
 
@@ -392,6 +492,7 @@ def plot_time_series_dataset(dataset: str, results_root: Path, figure_dir: Path)
     tsmixer = load_results(result_dir / "tsmixer100.csv")
     ssml = load_results(result_dir / "patchtst_tsmixer_ssml100.csv")
     dml = load_results(result_dir / "patchtst_tsmixer_dml100.csv")
+    td = optional_load_results(result_dir / "patchtst_tsmixer_td100.csv")
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharex=True)
     for ax, model_name, baseline, branch in [
@@ -399,8 +500,10 @@ def plot_time_series_dataset(dataset: str, results_root: Path, figure_dir: Path)
         (axes[1], "TSMixer", tsmixer, 2),
     ]:
         plot_line(ax, baseline, "test_curve", "Solo", "solo")
-        plot_line(ax, ssml, f"test_curve{branch}", "SSML (Ours)", "ssml")
         plot_line(ax, dml, f"test_curve{branch}", "DML", "dml")
+        if td is not None:
+            plot_line(ax, td, f"test_curve{branch}", "TD-KD", "td")
+        plot_line(ax, ssml, f"test_curve{branch}", "SSML (Ours)", "ssml")
         ax.axvline(WARMUP_EPOCHS, color="#999999", linestyle="-.", linewidth=1.0, alpha=0.8)
         ax.set_title(model_name)
 
@@ -421,24 +524,28 @@ def plot_time_series_bars(dataset: str, result_dir: Path, figure_dir: Path) -> N
     pt_pt = load_results(result_dir / "patchtst_patchtst_ssml100.csv")
     tm_tm = load_results(result_dir / "tsmixer_tsmixer_ssml100.csv")
     pt_tm = load_results(result_dir / "patchtst_tsmixer_ssml100.csv")
+    pt_tm_dml = load_results(result_dir / "patchtst_tsmixer_dml100.csv")
+    pt_tm_td = optional_load_results(result_dir / "patchtst_tsmixer_td100.csv")
+
+    patchtst_stats = [
+        ("Solo", warmup_best(patchtst, "val_curve", "test_curve")),
+        ("DML", warmup_best(pt_tm_dml, "val_curve1", "test_curve1")),
+    ]
+    if pt_tm_td is not None:
+        patchtst_stats.append(("TD-KD", warmup_best(pt_tm_td, "val_curve1", "test_curve1")))
+    patchtst_stats.append(("SSML (Ours)", warmup_best(pt_tm, "val_curve1", "test_curve1")))
+
+    tsmixer_stats = [
+        ("Solo", warmup_best(tsmixer, "val_curve", "test_curve")),
+        ("DML", warmup_best(pt_tm_dml, "val_curve2", "test_curve2")),
+    ]
+    if pt_tm_td is not None:
+        tsmixer_stats.append(("TD-KD", warmup_best(pt_tm_td, "val_curve2", "test_curve2")))
+    tsmixer_stats.append(("SSML (Ours)", warmup_best(pt_tm, "val_curve2", "test_curve2")))
 
     configs = [
-        (
-            "PatchTST",
-            [
-                ("Solo", warmup_best(patchtst, "val_curve", "test_curve")),
-                ("Homo SSML", warmup_best(pt_pt, "val_curve1", "test_curve1")),
-                ("PT+TM SSML", warmup_best(pt_tm, "val_curve1", "test_curve1")),
-            ],
-        ),
-        (
-            "TSMixer",
-            [
-                ("Solo", warmup_best(tsmixer, "val_curve", "test_curve")),
-                ("Homo SSML", warmup_best(tm_tm, "val_curve1", "test_curve1")),
-                ("PT+TM SSML", warmup_best(pt_tm, "val_curve2", "test_curve2")),
-            ],
-        ),
+        ("PatchTST", patchtst_stats),
+        ("TSMixer", tsmixer_stats),
     ]
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
@@ -453,7 +560,7 @@ def plot_time_series_bars(dataset: str, result_dir: Path, figure_dir: Path) -> N
             yerr=stds,
             capsize=4,
             width=0.55,
-            color=BAR_COLORS,
+            color=[BAR_COLOR_BY_LABEL.get(label, "#777777") for label in labels],
             alpha=0.9,
             error_kw={"linewidth": 1.3, "ecolor": "#333333"},
         )
@@ -473,7 +580,7 @@ def plot_time_series_bars(dataset: str, result_dir: Path, figure_dir: Path) -> N
         ax.set_ylabel("Best Test MSE (warmup=5)")
         ax.grid(True, axis="y", alpha=0.25)
 
-    fig.suptitle(f"{dataset}: Solo vs Homo SSML vs Hetero SSML", fontsize=13)
+    fig.suptitle(f"{dataset}: Solo vs DML vs TD-KD vs SSML", fontsize=13)
     fig.tight_layout()
     output_path = figure_dir / f"bar_comparison_{dataset}.png"
     output_path.parent.mkdir(parents=True, exist_ok=True)

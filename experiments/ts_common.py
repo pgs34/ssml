@@ -6,6 +6,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from tqdm import tqdm
+import random #수정중
 
 from src.datasets.time_series import TSDatasetName, get_ts_loader
 from src.models.time_series import build_ts_model
@@ -28,6 +29,23 @@ PAIR_FIELDNAMES = [
     "test_curve2",
 ]
 
+def _capture_rng_state(): #수정중
+    state = {
+        "python": random.getstate(),
+        "numpy": np.random.get_state(),
+        "torch": torch.get_rng_state(),
+    }
+    if torch.cuda.is_available():
+        state["cuda"] = torch.cuda.get_rng_state_all()
+    return state
+
+
+def _restore_rng_state(state): #수정중
+    random.setstate(state["python"])
+    np.random.set_state(state["numpy"])
+    torch.set_rng_state(state["torch"])
+    if torch.cuda.is_available() and "cuda" in state:
+        torch.cuda.set_rng_state_all(state["cuda"])
 
 def run_all_ts_experiments(
     seed: int,
@@ -237,6 +255,8 @@ def run_ts_timedistill_suite(
         init_tm = build_ts_model("TSMixer", n_vars, 336, 96).to(device)
         criterion = nn.MSELoss()
 
+        student_rng_state = _capture_rng_state() #수정중
+
         result_pt = _run_single(
             copy.deepcopy(init_pt),
             criterion,
@@ -265,6 +285,8 @@ def run_ts_timedistill_suite(
         teacher_tm.load_state_dict(result_tm["best_state"])
         teacher_tm = teacher_tm.to(device).eval()
 
+        # set_seed(seed)
+        _restore_rng_state(student_rng_state) #수정중
         result_groups["patchtst_patchtst_td100.csv"].append(
             _run_timedistill_pair(
                 copy.deepcopy(init_pt),
@@ -280,6 +302,8 @@ def run_ts_timedistill_suite(
                 f"{dataset_name}/PT+PT_TD/seed{seed}",
             )
         )
+        # set_seed(seed)
+        _restore_rng_state(student_rng_state) #수정중
         result_groups["tsmixer_tsmixer_td100.csv"].append(
             _run_timedistill_pair(
                 copy.deepcopy(init_tm),
@@ -295,6 +319,8 @@ def run_ts_timedistill_suite(
                 f"{dataset_name}/TM+TM_TD/seed{seed}",
             )
         )
+        # set_seed(seed)
+        _restore_rng_state(student_rng_state) #수정중
         result_groups["patchtst_tsmixer_td100.csv"].append(
             _run_timedistill_pair(
                 copy.deepcopy(init_pt),

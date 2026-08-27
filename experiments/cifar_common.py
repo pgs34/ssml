@@ -38,8 +38,8 @@ def dataloader_kwargs(dataset_name: CIFARDatasetName) -> Dict[str, object]:
             "persistent_workers": True,
         }
     return {
-        "num_workers": 0,
-        "pin_memory": False,
+        "num_workers": 4,
+        "pin_memory": True,
         "persistent_workers": False,
     }
 

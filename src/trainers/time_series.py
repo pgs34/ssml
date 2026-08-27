@@ -215,6 +215,8 @@ def train_pair_ts(
     device: torch.device,
     desc: str,
     warmup_epochs: int = 5,
+    margin: float = 0.005,
+    dist_weight: float = 0.5,
 ) -> Dict[str, object]:
     train_curve1, val_curve1, test_curve1 = [], [], []
     train_curve2, val_curve2, test_curve2 = [], [], []
@@ -235,6 +237,8 @@ def train_pair_ts(
                 criterion,
                 train_loader,
                 device,
+                margin=margin,
+                dist_weight=dist_weight,
             )
         elif mode == "dml":
             model1, model2, _, _, train_loss1, train_loss2 = dml_ts(
