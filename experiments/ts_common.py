@@ -9,7 +9,7 @@ from tqdm import tqdm
 
 from src.datasets.time_series import TSDatasetName, get_ts_loader
 from src.models.time_series import build_ts_model
-from src.trainers.time_series import train_pair_ts, train_single_ts
+from src.trainers.time_series import train_pair_ts, train_single_ts, train_timedistill_pair_ts
 from src.utils import save_results, set_seed
 
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
@@ -204,6 +204,119 @@ def run_ts_suite(
     print("CSV files saved.")
 
 
+def run_ts_timedistill_suite(
+    dataset_name: TSDatasetName,
+    result_dir: str,
+    epochs: int = 100,
+    data_root: Optional[str] = None,
+    auto_download: bool = True,
+    n_vars_limit: Optional[int] = None,
+) -> None:
+    seeds = [0, 1, 2, 3, 4]
+    result_groups: Dict[str, List[Dict[str, object]]] = {
+        "patchtst_patchtst_td100.csv": [],
+        "tsmixer_tsmixer_td100.csv": [],
+        "patchtst_tsmixer_td100.csv": [],
+    }
+
+    for seed in tqdm(seeds, desc="td-seeds"):
+        set_seed(seed)
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        train_loader, val_loader, test_loader, n_vars = get_ts_loader(
+            dataset_name,
+            batch_size=64,
+            seq_len=336,
+            pred_len=96,
+            data_root=data_root,
+            auto_download=auto_download,
+            n_vars_limit=n_vars_limit,
+        )
+
+        set_seed(seed)
+        init_pt = build_ts_model("PatchTST", n_vars, 336, 96).to(device)
+        init_tm = build_ts_model("TSMixer", n_vars, 336, 96).to(device)
+        criterion = nn.MSELoss()
+
+        result_pt = _run_single(
+            copy.deepcopy(init_pt),
+            criterion,
+            train_loader,
+            val_loader,
+            test_loader,
+            epochs,
+            device,
+            f"{dataset_name}/PatchTST_TD_teacher/seed{seed}",
+        )
+        result_tm = _run_single(
+            copy.deepcopy(init_tm),
+            criterion,
+            train_loader,
+            val_loader,
+            test_loader,
+            epochs,
+            device,
+            f"{dataset_name}/TSMixer_TD_teacher/seed{seed}",
+        )
+
+        teacher_pt = copy.deepcopy(init_pt)
+        teacher_pt.load_state_dict(result_pt["best_state"])
+        teacher_pt = teacher_pt.to(device).eval()
+        teacher_tm = copy.deepcopy(init_tm)
+        teacher_tm.load_state_dict(result_tm["best_state"])
+        teacher_tm = teacher_tm.to(device).eval()
+
+        result_groups["patchtst_patchtst_td100.csv"].append(
+            _run_timedistill_pair(
+                copy.deepcopy(init_pt),
+                copy.deepcopy(init_pt),
+                copy.deepcopy(teacher_pt),
+                copy.deepcopy(teacher_pt),
+                criterion,
+                train_loader,
+                val_loader,
+                test_loader,
+                epochs,
+                device,
+                f"{dataset_name}/PT+PT_TD/seed{seed}",
+            )
+        )
+        result_groups["tsmixer_tsmixer_td100.csv"].append(
+            _run_timedistill_pair(
+                copy.deepcopy(init_tm),
+                copy.deepcopy(init_tm),
+                copy.deepcopy(teacher_tm),
+                copy.deepcopy(teacher_tm),
+                criterion,
+                train_loader,
+                val_loader,
+                test_loader,
+                epochs,
+                device,
+                f"{dataset_name}/TM+TM_TD/seed{seed}",
+            )
+        )
+        result_groups["patchtst_tsmixer_td100.csv"].append(
+            _run_timedistill_pair(
+                copy.deepcopy(init_pt),
+                copy.deepcopy(init_tm),
+                copy.deepcopy(teacher_pt),
+                copy.deepcopy(teacher_tm),
+                criterion,
+                train_loader,
+                val_loader,
+                test_loader,
+                epochs,
+                device,
+                f"{dataset_name}/PT+TM_TD/seed{seed}",
+            )
+        )
+
+    for filename, results in result_groups.items():
+        save_results(os.path.join(result_dir, filename), results, PAIR_FIELDNAMES)
+
+    print("TimeDistill-style CSV files saved.")
+
+
 def _run_single(
     model: nn.Module,
     criterion: nn.Module,
@@ -264,6 +377,42 @@ def _run_pair(
     )
 
 
+def _run_timedistill_pair(
+    model1: nn.Module,
+    model2: nn.Module,
+    teacher1: nn.Module,
+    teacher2: nn.Module,
+    criterion: nn.Module,
+    train_loader,
+    val_loader,
+    test_loader,
+    epochs: int,
+    device: torch.device,
+    desc: str,
+) -> Dict[str, object]:
+    optimizer1 = torch.optim.Adam(model1.parameters(), lr=1e-3, weight_decay=1e-4)
+    optimizer2 = torch.optim.Adam(model2.parameters(), lr=1e-3, weight_decay=1e-4)
+    scheduler1 = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer1, T_max=epochs)
+    scheduler2 = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer2, T_max=epochs)
+    return train_timedistill_pair_ts(
+        model1,
+        model2,
+        teacher1,
+        teacher2,
+        optimizer1,
+        optimizer2,
+        scheduler1,
+        scheduler2,
+        criterion,
+        train_loader,
+        val_loader,
+        test_loader,
+        epochs,
+        device,
+        desc,
+    )
+
+
 def _print_summary(all_results: List[Dict[str, Dict[str, object]]]) -> None:
     results_patchtst = [r["solo_pt"] for r in all_results]
     results_tsmixer = [r["solo_tm"] for r in all_results]
@@ -274,18 +423,17 @@ def _print_summary(all_results: List[Dict[str, Dict[str, object]]]) -> None:
     results_tm_tm_dml = [r["dml_tm_tm"] for r in all_results]
     results_pt_tm_dml = [r["dml_pt_tm"] for r in all_results]
 
-    print("Warmup-best MSE summary (validation selection starts after epoch 5).")
     print(f"PatchTST solo : {np.mean([r['best_mse'] for r in results_patchtst]):.4f}")
     print(f"TSMixer  solo : {np.mean([r['best_mse'] for r in results_tsmixer]):.4f}")
-    print(f"PT+PT SSML PT-1 : {np.mean([r['best_mse1'] for r in results_pt_pt]):.4f}")
-    print(f"PT+PT SSML PT-2 : {np.mean([r['best_mse2'] for r in results_pt_pt]):.4f}")
-    print(f"TM+TM SSML TM-1 : {np.mean([r['best_mse1'] for r in results_tm_tm]):.4f}")
-    print(f"TM+TM SSML TM-2 : {np.mean([r['best_mse2'] for r in results_tm_tm]):.4f}")
+    print(f"PT+PT SSML PT : {np.mean([r['best_mse1'] for r in results_pt_pt]):.4f}")
+    print(f"PT+PT SSML PT : {np.mean([r['best_mse2'] for r in results_pt_pt]):.4f}")
+    print(f"TM+TM SSML TM : {np.mean([r['best_mse1'] for r in results_tm_tm]):.4f}")
+    print(f"TM+TM SSML TM : {np.mean([r['best_mse2'] for r in results_tm_tm]):.4f}")
     print(f"PT+TM SSML PT : {np.mean([r['best_mse1'] for r in results_pt_tm]):.4f}")
     print(f"PT+TM SSML TM : {np.mean([r['best_mse2'] for r in results_pt_tm]):.4f}")
-    print(f"PT+PT DML PT-1 : {np.mean([r['best_mse1'] for r in results_pt_pt_dml]):.4f}")
-    print(f"PT+PT DML PT-2 : {np.mean([r['best_mse2'] for r in results_pt_pt_dml]):.4f}")
-    print(f"TM+TM DML TM-1 : {np.mean([r['best_mse1'] for r in results_tm_tm_dml]):.4f}")
-    print(f"TM+TM DML TM-2 : {np.mean([r['best_mse2'] for r in results_tm_tm_dml]):.4f}")
+    print(f"PT+PT DML PT : {np.mean([r['best_mse1'] for r in results_pt_pt_dml]):.4f}")
+    print(f"PT+PT DML PT : {np.mean([r['best_mse2'] for r in results_pt_pt_dml]):.4f}")
+    print(f"TM+TM DML TM : {np.mean([r['best_mse1'] for r in results_tm_tm_dml]):.4f}")
+    print(f"TM+TM DML TM : {np.mean([r['best_mse2'] for r in results_tm_tm_dml]):.4f}")
     print(f"PT+TM DML PT : {np.mean([r['best_mse1'] for r in results_pt_tm_dml]):.4f}")
     print(f"PT+TM DML TM : {np.mean([r['best_mse2'] for r in results_pt_tm_dml]):.4f}")
