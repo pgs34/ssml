@@ -11,6 +11,8 @@ from src.datasets.cifar import CIFARDatasetName, get_cifar_dataloaders
 from src.image_evaluation import evaluate_accuracy
 from src.models.image_factory import ImageModelType, build_image_model
 from src.trainers.image import dml_image, studygroup_image, train_one_epoch
+from src.trainers.smkd import smkd_image
+from src.trainers.switokd import switokd_image
 from src.trainers.timedistill import timedistill_image_pair
 from src.utils import save_results, set_seed
 
@@ -18,6 +20,8 @@ os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 
 BASELINE_FIELDNAMES = ["best", "train_curve", "test_curve"]
 SSML_FIELDNAMES = ["best1", "train_curve1", "test_curve1", "best2", "train_curve2", "test_curve2"]
+SWITOKD_FIELDNAMES = SSML_FIELDNAMES + ["expert_mode_curve"]
+SMKD_FIELDNAMES = SSML_FIELDNAMES + ["chi_curve", "selected_ratio1_curve", "selected_ratio2_curve"]
 
 
 def initial_image_model_states(
@@ -502,3 +506,256 @@ def run_all_image_suites(dataset_name: CIFARDatasetName, result_dir: str, epochs
     run_ssml_suite(dataset_name, result_dir, epochs=epochs)
     run_dml_suite(dataset_name, result_dir, epochs=epochs)
     run_timedistill_suite(dataset_name, result_dir, epochs=epochs)
+
+
+def _num_classes(dataset_name: CIFARDatasetName) -> int:
+    return 100 if dataset_name == "cifar100" else 10
+
+
+def _default_teacher_index(
+    model1_type: ImageModelType, model2_type: ImageModelType
+) -> int:
+    """SwitOKD is asymmetric: the stronger branch plays the teacher.
+
+    The CNN is the stronger solo learner on both CIFAR-10 and CIFAR-100, so it
+    takes the teacher role whenever the pair is heterogeneous.
+    """
+    if model2_type == "CNN" and model1_type != "CNN":
+        return 2
+    return 1
+
+
+def run_image_switokd_experiment(
+    dataset_name: CIFARDatasetName,
+    seed: int,
+    model1_type: ImageModelType = "CNN",
+    model2_type: ImageModelType = "MLP",
+    epochs: int = 2000,
+    initial_states: Optional[Mapping[ImageModelType, Mapping[str, torch.Tensor]]] = None,
+    teacher_index: Optional[int] = None,
+    temperature: float = 1.0,
+    alpha: float = 1.0,
+    beta: float = 1.0,
+) -> Dict[str, object]:
+    set_seed(seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    train_loader, test_loader = get_cifar_dataloaders(
+        dataset_name,
+        seed=seed,
+        **dataloader_kwargs(dataset_name),
+    )
+
+    model1 = build_image_model(dataset_name, model1_type)
+    model2 = build_image_model(dataset_name, model2_type)
+    if initial_states is not None:
+        model1.load_state_dict(initial_states[model1_type])
+        model2.load_state_dict(initial_states[model2_type])
+    model1 = model1.to(device)
+    model2 = model2.to(device)
+
+    optimizer1 = torch.optim.Adam(model1.parameters(), lr=1e-3)
+    optimizer2 = torch.optim.Adam(model2.parameters(), lr=1e-3)
+
+    if teacher_index is None:
+        teacher_index = _default_teacher_index(model1_type, model2_type)
+    if teacher_index == 1:
+        teacher, student = model1, model2
+        optimizer_teacher, optimizer_student = optimizer1, optimizer2
+    else:
+        teacher, student = model2, model1
+        optimizer_teacher, optimizer_student = optimizer2, optimizer1
+
+    train_curve1, acc_curve1, best_acc1 = [], [], 0.0
+    train_curve2, acc_curve2, best_acc2 = [], [], 0.0
+    expert_curve = []
+
+    for _ in tqdm(range(epochs)):
+        student, teacher, _, _, loss_student, loss_teacher, stats = switokd_image(
+            student,
+            teacher,
+            optimizer_student,
+            optimizer_teacher,
+            train_loader,
+            device,
+            temperature=temperature,
+            alpha=alpha,
+            beta=beta,
+        )
+        if teacher_index == 1:
+            train_loss1, train_loss2 = loss_teacher, loss_student
+        else:
+            train_loss1, train_loss2 = loss_student, loss_teacher
+
+        acc1 = evaluate_accuracy(model1, test_loader, device)
+        acc2 = evaluate_accuracy(model2, test_loader, device)
+
+        train_curve1.append(train_loss1)
+        acc_curve1.append(acc1)
+        best_acc1 = max(best_acc1, acc1)
+        train_curve2.append(train_loss2)
+        acc_curve2.append(acc2)
+        best_acc2 = max(best_acc2, acc2)
+        expert_curve.append(stats["expert_mode_ratio"])
+
+    return {
+        "best1": best_acc1,
+        "train_curve1": np.array(train_curve1),
+        "test_curve1": np.array(acc_curve1),
+        "best2": best_acc2,
+        "train_curve2": np.array(train_curve2),
+        "test_curve2": np.array(acc_curve2),
+        "expert_mode_curve": np.array(expert_curve),
+    }
+
+
+def run_image_smkd_experiment(
+    dataset_name: CIFARDatasetName,
+    seed: int,
+    model1_type: ImageModelType = "CNN",
+    model2_type: ImageModelType = "MLP",
+    epochs: int = 2000,
+    initial_states: Optional[Mapping[ImageModelType, Mapping[str, torch.Tensor]]] = None,
+    eta: float = 2.0,
+    b2: float = -8.0,
+    label_eps: float = 0.1,
+) -> Dict[str, object]:
+    """SMKD-P by default; pass ``b2=0.0`` for the static SMKD-S variant."""
+    set_seed(seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    train_loader, test_loader = get_cifar_dataloaders(
+        dataset_name,
+        seed=seed,
+        **dataloader_kwargs(dataset_name),
+    )
+
+    model1 = build_image_model(dataset_name, model1_type)
+    model2 = build_image_model(dataset_name, model2_type)
+    if initial_states is not None:
+        model1.load_state_dict(initial_states[model1_type])
+        model2.load_state_dict(initial_states[model2_type])
+    model1 = model1.to(device)
+    model2 = model2.to(device)
+
+    optimizer1 = torch.optim.Adam(model1.parameters(), lr=1e-3)
+    optimizer2 = torch.optim.Adam(model2.parameters(), lr=1e-3)
+
+    num_classes = _num_classes(dataset_name)
+    train_curve1, acc_curve1, best_acc1 = [], [], 0.0
+    train_curve2, acc_curve2, best_acc2 = [], [], 0.0
+    chi_curve, ratio1_curve, ratio2_curve = [], [], []
+
+    for epoch in tqdm(range(epochs)):
+        model1, model2, _, _, train_loss1, train_loss2, stats = smkd_image(
+            model1,
+            model2,
+            optimizer1,
+            optimizer2,
+            train_loader,
+            device,
+            epoch=epoch,
+            total_epochs=epochs,
+            num_classes=num_classes,
+            eta=eta,
+            b2=b2,
+            label_eps=label_eps,
+        )
+        acc1 = evaluate_accuracy(model1, test_loader, device)
+        acc2 = evaluate_accuracy(model2, test_loader, device)
+
+        train_curve1.append(train_loss1)
+        acc_curve1.append(acc1)
+        best_acc1 = max(best_acc1, acc1)
+        train_curve2.append(train_loss2)
+        acc_curve2.append(acc2)
+        best_acc2 = max(best_acc2, acc2)
+        chi_curve.append(stats["chi"])
+        ratio1_curve.append(stats["selected_ratio1"])
+        ratio2_curve.append(stats["selected_ratio2"])
+
+    return {
+        "best1": best_acc1,
+        "train_curve1": np.array(train_curve1),
+        "test_curve1": np.array(acc_curve1),
+        "best2": best_acc2,
+        "train_curve2": np.array(train_curve2),
+        "test_curve2": np.array(acc_curve2),
+        "chi_curve": np.array(chi_curve),
+        "selected_ratio1_curve": np.array(ratio1_curve),
+        "selected_ratio2_curve": np.array(ratio2_curve),
+    }
+
+
+# The manuscript reports the CNN+MLP pair, so that is the default here; pass a
+# longer list to cover the homogeneous pairs as well.
+DEFAULT_BASELINE_PAIRS: List[Tuple[str, ImageModelType, ImageModelType]] = [
+    ("cnn_mlp", "CNN", "MLP"),
+]
+
+
+def run_switokd_suite(
+    dataset_name: CIFARDatasetName,
+    result_dir: str,
+    epochs: int = 2000,
+    experiment_pairs: Optional[List[Tuple[str, ImageModelType, ImageModelType]]] = None,
+    seeds: Optional[List[int]] = None,
+) -> None:
+    seeds = [0, 1, 2, 3, 4] if seeds is None else seeds
+    experiment_pairs = DEFAULT_BASELINE_PAIRS if experiment_pairs is None else experiment_pairs
+    model_states = initial_image_model_states(dataset_name)
+
+    for name, model1_type, model2_type in experiment_pairs:
+        results: List[Dict[str, object]] = []
+        for seed in tqdm(seeds):
+            results.append(
+                run_image_switokd_experiment(
+                    dataset_name,
+                    seed,
+                    model1_type=model1_type,
+                    model2_type=model2_type,
+                    epochs=epochs,
+                    initial_states=model_states,
+                )
+            )
+        save_results(
+            os.path.join(result_dir, f"experiment_results_{name}_switokd.csv"),
+            results,
+            SWITOKD_FIELDNAMES,
+        )
+
+    print("SwitOKD CSV files saved.")
+
+
+def run_smkd_suite(
+    dataset_name: CIFARDatasetName,
+    result_dir: str,
+    epochs: int = 2000,
+    experiment_pairs: Optional[List[Tuple[str, ImageModelType, ImageModelType]]] = None,
+    seeds: Optional[List[int]] = None,
+    b2: float = -8.0,
+) -> None:
+    seeds = [0, 1, 2, 3, 4] if seeds is None else seeds
+    experiment_pairs = DEFAULT_BASELINE_PAIRS if experiment_pairs is None else experiment_pairs
+    model_states = initial_image_model_states(dataset_name)
+    suffix = "smkd_p" if b2 != 0.0 else "smkd_s"
+
+    for name, model1_type, model2_type in experiment_pairs:
+        results: List[Dict[str, object]] = []
+        for seed in tqdm(seeds):
+            results.append(
+                run_image_smkd_experiment(
+                    dataset_name,
+                    seed,
+                    model1_type=model1_type,
+                    model2_type=model2_type,
+                    epochs=epochs,
+                    initial_states=model_states,
+                    b2=b2,
+                )
+            )
+        save_results(
+            os.path.join(result_dir, f"experiment_results_{name}_{suffix}.csv"),
+            results,
+            SMKD_FIELDNAMES,
+        )
+
+    print(f"{suffix.upper()} CSV files saved.")

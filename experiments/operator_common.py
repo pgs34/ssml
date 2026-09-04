@@ -15,6 +15,7 @@ from src.models.factory import ModelType, ProblemType, build_model
 from src.trainers.dml import dml
 from src.trainers.finetune import fine_tune
 from src.trainers.studygroup import studygroup
+from src.trainers.switokd import switokd_regression
 from src.trainers.timedistill import timedistill_regression_pair
 from src.utils import save_results, set_seed
 
@@ -24,6 +25,11 @@ OperatorDatasetName = Literal["burgers", "darcy"]
 
 BASELINE_FIELDNAMES = ["best", "train_curve", "test_curve"]
 PAIR_FIELDNAMES = ["best1", "train_curve1", "test_curve1", "best2", "train_curve2", "test_curve2"]
+SWITOKD_PAIR_FIELDNAMES = PAIR_FIELDNAMES + ["expert_mode_curve"]
+
+# Solo accuracy ranks FNO > DeepONet > GNOT on both operator benchmarks, and
+# SwitOKD is asymmetric, so the stronger architecture takes the teacher role.
+OPERATOR_STRENGTH_ORDER: List[ModelType] = ["FNO", "DeepONet", "GNOT"]
 
 MODEL_EXPERIMENTS: List[Tuple[str, ModelType]] = [
     ("fno", "FNO"),
@@ -298,7 +304,7 @@ def _run_operator_pair_experiment(
     model2_type: ModelType,
     epochs: int,
     initial_states: Optional[Mapping[ModelType, Mapping[str, torch.Tensor]]],
-    method: Literal["ssml", "dml"],
+    method: Literal["ssml", "dml", "switokd"],
 ) -> Dict[str, object]:
     set_seed(seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -326,8 +332,33 @@ def _run_operator_pair_experiment(
     test_curve2 = []
     best_test2 = float("inf")
 
+    if method == "switokd":
+        teacher_index = _default_operator_teacher_index(model1_type, model2_type)
+        if teacher_index == 1:
+            teacher, student = model1, model2
+            optimizer_teacher, optimizer_student = optimizer1, optimizer2
+        else:
+            teacher, student = model2, model1
+            optimizer_teacher, optimizer_student = optimizer2, optimizer1
+    expert_curve = []
+
     for _ in tqdm(range(epochs)):
-        if method == "ssml":
+        if method == "switokd":
+            student, teacher, _, _, loss_student, loss_teacher, stats = switokd_regression(
+                student,
+                teacher,
+                optimizer_student,
+                optimizer_teacher,
+                criterion,
+                train_loader,
+                device=device,
+            )
+            if teacher_index == 1:
+                train_loss1, train_loss2 = loss_teacher, loss_student
+            else:
+                train_loss1, train_loss2 = loss_student, loss_teacher
+            expert_curve.append(stats["expert_mode_ratio"])
+        elif method == "ssml":
             model1, model2, _, _, train_loss1, train_loss2 = studygroup(
                 model1,
                 model2,
@@ -360,7 +391,7 @@ def _run_operator_pair_experiment(
         test_curve2.append(test_error2)
         best_test2 = min(best_test2, test_error2)
 
-    return {
+    result: Dict[str, object] = {
         "best1": best_test1,
         "train_curve1": np.array(train_curve1),
         "test_curve1": np.array(test_curve1),
@@ -368,6 +399,9 @@ def _run_operator_pair_experiment(
         "train_curve2": np.array(train_curve2),
         "test_curve2": np.array(test_curve2),
     }
+    if method == "switokd":
+        result["expert_mode_curve"] = np.array(expert_curve)
+    return result
 
 
 def run_operator_baseline_suite(
@@ -490,3 +524,69 @@ def run_all_operator_suites(
     run_operator_ssml_suite(dataset_name, result_dir, epochs=epochs)
     run_operator_dml_suite(dataset_name, result_dir, epochs=epochs)
     print("CSV files saved.")
+
+
+def _default_operator_teacher_index(
+    model1_type: ModelType, model2_type: ModelType
+) -> int:
+    """Index (1 or 2) of the branch that plays SwitOKD's teacher."""
+    rank1 = OPERATOR_STRENGTH_ORDER.index(model1_type)
+    rank2 = OPERATOR_STRENGTH_ORDER.index(model2_type)
+    return 2 if rank2 < rank1 else 1
+
+
+def run_operator_switokd_experiment(
+    dataset_name: OperatorDatasetName,
+    seed: int,
+    model1_type: ModelType = "FNO",
+    model2_type: ModelType = "DeepONet",
+    epochs: int = 1000,
+    initial_states: Optional[Mapping[ModelType, Mapping[str, torch.Tensor]]] = None,
+) -> Dict[str, object]:
+    return _run_operator_pair_experiment(
+        dataset_name,
+        seed,
+        model1_type,
+        model2_type,
+        epochs,
+        initial_states,
+        method="switokd",
+    )
+
+
+def run_operator_switokd_suite(
+    dataset_name: OperatorDatasetName,
+    result_dir: str,
+    epochs: int = 1000,
+    model_pairs: Optional[List[Tuple[str, ModelType, ModelType]]] = None,
+    seeds: Optional[List[int]] = None,
+) -> None:
+    """SwitOKD on the operator pairs.
+
+    Defaults to the FNO+DeepONet pair reported in the main table; pass
+    ``MODEL_PAIRS`` to cover the full grid.
+    """
+    seeds = [0, 1, 2, 3, 4] if seeds is None else seeds
+    model_pairs = [("fno_deeponet", "FNO", "DeepONet")] if model_pairs is None else model_pairs
+    model_states = initial_operator_model_states(dataset_name)
+
+    for name, model1_type, model2_type in model_pairs:
+        results: List[Dict[str, object]] = []
+        for seed in tqdm(seeds):
+            results.append(
+                run_operator_switokd_experiment(
+                    dataset_name,
+                    seed,
+                    model1_type=model1_type,
+                    model2_type=model2_type,
+                    epochs=epochs,
+                    initial_states=model_states,
+                )
+            )
+        save_results(
+            os.path.join(result_dir, f"experiment_results_{name}_switokd.csv"),
+            results,
+            SWITOKD_PAIR_FIELDNAMES,
+        )
+
+    print("SwitOKD operator CSV files saved.")

@@ -3,10 +3,12 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 data/
+data
 checkpoints/
 logs/
 analysis/generated/ts_sensitivity_*.csv
 *.pid
 *.log
 *.bak
+*.bad_*
 *~

@@ -10,6 +10,7 @@ from tqdm import tqdm
 
 from src.ts_evaluation import evaluate_ts
 from src.trainers.timedistill import timedistill_regression_pair
+from src.trainers.switokd import switokd_regression
 
 
 def fine_tune_ts(
@@ -217,8 +218,10 @@ def train_pair_ts(
     warmup_epochs: int = 5,
     margin: float = 0.005,
     dist_weight: float = 0.5,
+    teacher_index: int = 1,
 ) -> Dict[str, object]:
     train_curve1, val_curve1, test_curve1 = [], [], []
+    expert_curve = []
     train_curve2, val_curve2, test_curve2 = [], [], []
     best_val1, best_test1, best_state1 = float("inf"), float("inf"), None
     best_val2, best_test2, best_state2 = float("inf"), float("inf"), None
@@ -240,6 +243,29 @@ def train_pair_ts(
                 margin=margin,
                 dist_weight=dist_weight,
             )
+        elif mode == "switokd":
+            # PatchTST is the stronger solo forecaster on both ETTh1 and Weather,
+            # so by default model1 plays SwitOKD's teacher.
+            if teacher_index == 1:
+                teacher, student = model1, model2
+                opt_t, opt_s = optimizer1, optimizer2
+            else:
+                teacher, student = model2, model1
+                opt_t, opt_s = optimizer2, optimizer1
+            student, teacher, _, _, loss_s, loss_t, stats = switokd_regression(
+                student,
+                teacher,
+                opt_s,
+                opt_t,
+                criterion,
+                train_loader,
+                device,
+            )
+            if teacher_index == 1:
+                train_loss1, train_loss2 = loss_t, loss_s
+            else:
+                train_loss1, train_loss2 = loss_s, loss_t
+            expert_curve.append(stats["expert_mode_ratio"])
         elif mode == "dml":
             model1, model2, _, _, train_loss1, train_loss2 = dml_ts(
                 model1,
@@ -279,7 +305,7 @@ def train_pair_ts(
         scheduler1.step()
         scheduler2.step()
 
-    return {
+    result: Dict[str, object] = {
         "best_mse1": best_test1,
         "best_val1": best_val1,
         "train_curve1": np.array(train_curve1),
@@ -293,6 +319,9 @@ def train_pair_ts(
         "test_curve2": np.array(test_curve2),
         "best_state2": best_state2,
     }
+    if mode == "switokd":
+        result["expert_mode_curve"] = np.array(expert_curve)
+    return result
 
 
 def train_timedistill_pair_ts(

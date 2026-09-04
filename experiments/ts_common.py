@@ -463,3 +463,67 @@ def _print_summary(all_results: List[Dict[str, Dict[str, object]]]) -> None:
     print(f"TM+TM DML TM : {np.mean([r['best_mse2'] for r in results_tm_tm_dml]):.4f}")
     print(f"PT+TM DML PT : {np.mean([r['best_mse1'] for r in results_pt_tm_dml]):.4f}")
     print(f"PT+TM DML TM : {np.mean([r['best_mse2'] for r in results_pt_tm_dml]):.4f}")
+
+
+SWITOKD_PAIR_FIELDNAMES = PAIR_FIELDNAMES + ["expert_mode_curve"]
+
+
+def run_ts_switokd_suite(
+    dataset_name: TSDatasetName,
+    result_dir: str,
+    epochs: int = 100,
+    seeds: Optional[List[int]] = None,
+    data_root: Optional[str] = None,
+    auto_download: bool = True,
+    batch_size: int = 64,
+    seq_len: int = 336,
+    pred_len: int = 96,
+) -> None:
+    """SwitOKD on the heterogeneous PatchTST+TSMixer pair.
+
+    Construction mirrors :func:`run_all_ts_experiments` exactly - the same seeding
+    order, one shared ``init_pt``/``init_tm`` handed out by ``copy.deepcopy``, and
+    the same ``_run_pair`` path - so the run is initialisation-matched with the
+    Solo, DML and SSML rows and the paired comparison is licensed.
+    """
+    seeds = [0, 1, 2, 3, 4] if seeds is None else seeds
+    results: List[Dict[str, object]] = []
+
+    for seed in tqdm(seeds, desc="seeds"):
+        set_seed(seed)
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        train_loader, val_loader, test_loader, n_vars = get_ts_loader(
+            dataset_name,
+            batch_size=batch_size,
+            seq_len=seq_len,
+            pred_len=pred_len,
+            data_root=data_root,
+            auto_download=auto_download,
+        )
+
+        set_seed(seed)
+        init_pt = build_ts_model("PatchTST", n_vars, seq_len, pred_len).to(device)
+        init_tm = build_ts_model("TSMixer", n_vars, seq_len, pred_len).to(device)
+        criterion = nn.MSELoss()
+
+        results.append(
+            _run_pair(
+                "switokd",
+                copy.deepcopy(init_pt),
+                copy.deepcopy(init_tm),
+                criterion,
+                train_loader,
+                val_loader,
+                test_loader,
+                epochs,
+                device,
+                f"{dataset_name}/PT+TM_SwitOKD/seed{seed}",
+            )
+        )
+
+    save_results(
+        os.path.join(result_dir, "patchtst_tsmixer_switokd100.csv"),
+        results,
+        SWITOKD_PAIR_FIELDNAMES,
+    )
+    print("SwitOKD time-series CSV saved.")
