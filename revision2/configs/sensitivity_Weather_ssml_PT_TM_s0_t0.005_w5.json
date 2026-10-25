@@ -1,0 +1,20 @@
+{
+  "job_id": "sensitivity_Weather_ssml_PT_TM_s0_t0.005_w5",
+  "dataset": "Weather",
+  "method": "ssml",
+  "models": [
+    "PatchTST",
+    "TSMixer"
+  ],
+  "replicas": [
+    0,
+    0
+  ],
+  "seed": 0,
+  "epochs": 50,
+  "threads": 4,
+  "warmup": 5,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "sensitivity"
+}

@@ -1,0 +1,25 @@
+{
+  "job_id": "main_Weather_switokd_PT_TM_s4",
+  "dataset": "Weather",
+  "method": "switokd",
+  "models": [
+    "PatchTST",
+    "TSMixer"
+  ],
+  "replicas": [
+    0,
+    0
+  ],
+  "seed": 4,
+  "epochs": 100,
+  "threads": 4,
+  "warmup": 5,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "main",
+  "baseline_extension": "final_baselines_v1",
+  "switokd_alpha": 0.5,
+  "switokd_beta": 0.5,
+  "switokd_temperature": 1.0,
+  "teacher_index": 1
+}

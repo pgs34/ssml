@@ -1,0 +1,20 @@
+{
+  "job_id": "appendix_classification_cifar100_ssml_CNN_CNN1_s2",
+  "dataset": "cifar100",
+  "method": "ssml",
+  "models": [
+    "CNN",
+    "CNN"
+  ],
+  "replicas": [
+    0,
+    1
+  ],
+  "seed": 2,
+  "epochs": 2000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "appendix_classification"
+}

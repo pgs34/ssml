@@ -1,0 +1,20 @@
+{
+  "job_id": "official_reference_Weather_solo_OPT_s4",
+  "dataset": "Weather",
+  "method": "solo",
+  "models": [
+    "OfficialPatchTST"
+  ],
+  "replicas": [
+    0
+  ],
+  "seed": 4,
+  "epochs": 100,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "standard",
+  "role": "official_reference",
+  "recipe": "official_reference",
+  "batch_size": 128
+}

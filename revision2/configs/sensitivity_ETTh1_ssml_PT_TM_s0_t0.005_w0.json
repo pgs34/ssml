@@ -1,0 +1,20 @@
+{
+  "job_id": "sensitivity_ETTh1_ssml_PT_TM_s0_t0.005_w0",
+  "dataset": "ETTh1",
+  "method": "ssml",
+  "models": [
+    "PatchTST",
+    "TSMixer"
+  ],
+  "replicas": [
+    0,
+    0
+  ],
+  "seed": 0,
+  "epochs": 50,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "sensitivity"
+}

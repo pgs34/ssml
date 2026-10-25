@@ -1,0 +1,20 @@
+{
+  "job_id": "forecast_appendix_Weather_dml_PT_PTr1_s1",
+  "dataset": "Weather",
+  "method": "dml",
+  "models": [
+    "PatchTST",
+    "PatchTST"
+  ],
+  "replicas": [
+    0,
+    1
+  ],
+  "seed": 1,
+  "epochs": 100,
+  "threads": 4,
+  "warmup": 5,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "forecast_appendix"
+}

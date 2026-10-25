@@ -1,0 +1,24 @@
+{
+  "job_id": "forecast_appendix_Weather_td_TM_TMr1_s4",
+  "dataset": "Weather",
+  "method": "td",
+  "models": [
+    "TSMixer",
+    "TSMixer"
+  ],
+  "replicas": [
+    0,
+    1
+  ],
+  "seed": 4,
+  "epochs": 100,
+  "threads": 4,
+  "warmup": 5,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "forecast_appendix",
+  "teachers": [
+    "runs/reviewer_r2_20261019__main_Weather_solo_TM_s4/checkpoints/selected.pt",
+    "runs/reviewer_r2_20261019__homo_solo_Weather_solo_TMr1_s4/checkpoints/selected.pt"
+  ]
+}
