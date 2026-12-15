@@ -10,7 +10,7 @@ from matplotlib.ticker import FormatStrFormatter, MaxNLocator
 import numpy as np
 import pandas as pd
 from PIL import Image
-REV = Path(__file__).resolve().parents[1]
+DATA = Path(__file__).resolve().parents[1] / "data"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output-dir", type=Path, required=True)
 OUTPUT = parser.parse_args().output_dir.resolve()
@@ -26,7 +26,7 @@ STYLE = {
 LABEL = dict(solo="Solo", dml="DML", td="TD-KD", switokd="SwitOKD", ssml="SSML (Ours)")
 CONFIG = {
     "operator": dict(
-        source=REV / "final_results/figures/operator_curves.csv",
+        source=DATA / "figures/operator_curves.csv",
         # Pixel-space spine boxes measured from the actual supplied PNG.
         boxes=[(148,63,650,245),(787,63,1289,245),(148,377,650,559),(787,377,1289,559)],
         datasets=("burgers", "darcy"), titles=("Burgers 1D", "Darcy 2D"), models=("FNO", "DeepONet"),
@@ -38,7 +38,7 @@ CONFIG = {
             ("darcy","DeepONet"): ((.17,.55),[.20,.30,.40,.50],"%.2f"),
         }),
     "timeseries": dict(
-        source=REV / "final_results/figures/timeseries_curves.csv",
+        source=DATA / "figures/timeseries_curves.csv",
         boxes=[(167,62,655,246),(805,62,1293,246),(167,376,655,560),(805,376,1293,560)],
         datasets=("ETTh1", "Weather"), titles=("ETTh1", "Weather"), models=("PatchTST", "TSMixer"),
         epoch_range=(1,100), xticks=[0,25,50,75,100], xlim=(-4,104), ylabel="Test MSE",

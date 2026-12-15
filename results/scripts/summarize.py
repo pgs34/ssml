@@ -11,7 +11,7 @@ PAIRS = {'burgers': ('FNO+DeepONet', 'FNO'), 'darcy': ('FNO+DeepONet', 'FNO'),
          'ETTh1': ('PatchTST+TSMixer', 'PatchTST'), 'Weather': ('PatchTST+TSMixer', 'PatchTST')}
 
 def summarize():
-    data = pd.read_csv(ROOT / 'final_results/current/per_run.csv')
+    data = pd.read_csv(ROOT / 'data/current/per_run.csv')
     data = data[data.role == 'main']
     summaries, comparisons = [], []
     for dataset, (pair, arch) in PAIRS.items():
@@ -35,12 +35,12 @@ def summarize():
                 paired_p=stats.ttest_rel(x, y).pvalue, welch_p=stats.ttest_ind(x, y, equal_var=False).pvalue,
                 paired_dz=delta.mean()/delta.std(ddof=1)))
     summary, tests = pd.DataFrame(summaries), pd.DataFrame(comparisons)
-    frozen = pd.read_csv(ROOT / 'final_results/current/main_first_branch.csv')
+    frozen = pd.read_csv(ROOT / 'data/current/main_first_branch.csv')
     keys = ['dataset', 'architecture', 'method']
     actual = summary.set_index(keys).sort_index()
     expected = frozen.set_index(keys).sort_index()
     np.testing.assert_allclose(actual[['n', 'mean', 'sample_sd']], expected[['n', 'mean', 'sample_sd']], rtol=1e-10, atol=1e-12)
-    frozen_tests = pd.read_csv(ROOT / 'final_results/current/comparisons.csv')
+    frozen_tests = pd.read_csv(ROOT / 'data/current/comparisons.csv')
     for row in comparisons:
         pair = PAIRS[row['dataset']][0]
         expected = frozen_tests[(frozen_tests.dataset == row['dataset']) &

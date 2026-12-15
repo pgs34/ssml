@@ -58,7 +58,7 @@ def check():
         if sha256(ROOT / relative) != record["release_sha256"]:
             raise RuntimeError(f"Published source changed: {relative}")
     parsed = 0
-    for directory in ("src", "experiments", "tests", "reproduce"):
+    for directory in ("src", "experiments", "tests", "results/scripts"):
         for path in (ROOT / directory).rglob("*.py"):
             ast.parse(path.read_text(), filename=str(path))
             parsed += 1

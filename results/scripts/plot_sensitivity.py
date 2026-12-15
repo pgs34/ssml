@@ -10,12 +10,12 @@ from matplotlib.ticker import FormatStrFormatter, MaxNLocator
 import numpy as np
 import pandas as pd
 from PIL import Image
-REV = Path(__file__).resolve().parents[1]
+DATA = Path(__file__).resolve().parents[1] / "data"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output-dir", type=Path, required=True)
 OUTPUT = parser.parse_args().output_dir.resolve()
 OUTPUT.mkdir(parents=True, exist_ok=True)
-data=json.loads((REV/"final_results/sensitivity/verified_data.json").read_text())
+data=json.loads((DATA/"sensitivity/verified_data.json").read_text())
 summary={(r["dataset"],r["tau"],r["warmup"],r["branch"]):r for r in data["summary"]}
 TABLE_BRANCHES=("PatchTST","TSMixer","Avg")
 TAUS=(0.,.0025,.005,.01,.02)

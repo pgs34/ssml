@@ -24,7 +24,7 @@ are expected to exist in this Git checkout.
 - `forecasting_drift/`: selected-checkpoint versus last-10 metrics and warm-up comparisons.
 - `figures/`: five-seed mean/sample-SD curves used by the plotting scripts.
 
-The new `analysis/summarize.py` recomputes the main tables from seed-level values
+The [summary script](../scripts/summarize.py) recomputes the main tables from seed-level values
 and checks against these frozen results. Main tests use five matched seeds;
 sample SD uses N−1. Paired effect size d_z is signed so positive favors SSML.
 Pair means average branch metrics at their common checkpoint, not predictions.

@@ -11,9 +11,7 @@ Code, 406 experiment configurations, and seed-level results for the six benchmar
 | `configs/`, `jobs.json` | All 406 configurations and stable run identifiers |
 | `reference/data_protocol.json` | Fixed Darcy file hashes and selected indices |
 | `tests/` | Synthetic-data tests of routing, losses, initialization, baselines and portable paths |
-| `final_results/` | Frozen seed-level and aggregate numerical evidence |
-| `analysis/summarize.py` | Recompute the six main first-branch summaries and paired statistics |
-| `reproduce/` | Generate the four PNG figures from frozen curve data |
+| `results/` | Saved results under `data/` and scripts for tables and figures under `scripts/` |
 | `vendor/` | PatchTST reference code, license and pinned source metadata |
 | `source_provenance.json` | Original-engine hashes and the small publication-specific adaptations |
 
@@ -36,7 +34,7 @@ python run.py test
 ```
 
 Full training requires a CUDA GPU. The CPU protocol tests and numerical/figure
-reproduction do not require a GPU or datasets. `reproduce/requirements-observed.txt`
+reproduction do not require a GPU or datasets. `results/scripts/requirements-observed.txt`
 also records the plotting environment; exact PNG bytes can depend on package/font
 versions. The fixed Darcy training path reads the stored tensors directly and does
 not require installing `neuraloperator`. Its old loader in `src/datasets/darcy.py`
@@ -145,16 +143,16 @@ appendix, 20 classification appendix, 20 additional Solo, 36 sensitivity and
 ## Reproduce numerical summaries and figures
 
 ```bash
-python analysis/summarize.py --output-dir /tmp/ssml-r2-tables
-python reproduce/plot_operator_timeseries.py --output-dir /tmp/ssml-r2-figures
-python reproduce/plot_classification.py --output-dir /tmp/ssml-r2-figures
-python reproduce/plot_sensitivity.py --output-dir /tmp/ssml-r2-figures
+python results/scripts/summarize.py --output-dir /tmp/ssml-r2-tables
+python results/scripts/plot_operator_timeseries.py --output-dir /tmp/ssml-r2-figures
+python results/scripts/plot_classification.py --output-dir /tmp/ssml-r2-figures
+python results/scripts/plot_sensitivity.py --output-dir /tmp/ssml-r2-figures
 ```
 
 Outputs must not already exist. The plots use five-seed mean/sample-SD curves
-and the two-seed sensitivity summaries supplied in `final_results/`; they do not
+and the two-seed sensitivity summaries supplied in `results/data/`; they do not
 read unavailable training histories or edit manuscript text. Consult
-[`final_results/README.md`](final_results/README.md) for units and source roles.
+[`results/data/README.md`](results/data/README.md) for units and source roles.
 
 ## Provenance and scope
 

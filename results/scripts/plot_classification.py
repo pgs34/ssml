@@ -10,7 +10,7 @@ from matplotlib.ticker import FormatStrFormatter, MaxNLocator
 import numpy as np
 import pandas as pd
 from PIL import Image
-REV = Path(__file__).resolve().parents[1]
+DATA = Path(__file__).resolve().parents[1] / "data"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output-dir", type=Path, required=True)
 OUTPUT = parser.parse_args().output_dir.resolve()
@@ -27,7 +27,7 @@ STYLE={
     "ssml":dict(color="#4C72B0",linestyle="--",linewidth=1.8),
 }
 LABEL=dict(solo="Solo",dml="DML",td="TD-KD",switokd="SwitOKD",smkd_p="SMKD-P",ssml="SSML (Ours)")
-curves=pd.read_csv(REV/"final_results/figures/classification_curves.csv")
+curves=pd.read_csv(DATA/"figures/classification_curves.csv")
 # Same native panel geometry/type scale as R1 PDF page 18 (1322 x 786 pixels).
 plt.rcParams.update({"font.family":"DejaVu Sans","font.size":11,"axes.titlesize":12,
     "axes.labelsize":12,"xtick.labelsize":11,"ytick.labelsize":11})
