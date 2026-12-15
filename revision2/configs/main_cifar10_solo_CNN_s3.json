@@ -1,0 +1,18 @@
+{
+  "job_id": "main_cifar10_solo_CNN_s3",
+  "dataset": "cifar10",
+  "method": "solo",
+  "models": [
+    "CNN"
+  ],
+  "replicas": [
+    0
+  ],
+  "seed": 3,
+  "epochs": 2000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "main"
+}

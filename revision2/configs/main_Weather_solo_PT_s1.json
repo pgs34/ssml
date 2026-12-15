@@ -1,0 +1,18 @@
+{
+  "job_id": "main_Weather_solo_PT_s1",
+  "dataset": "Weather",
+  "method": "solo",
+  "models": [
+    "PatchTST"
+  ],
+  "replicas": [
+    0
+  ],
+  "seed": 1,
+  "epochs": 100,
+  "threads": 4,
+  "warmup": 5,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "main"
+}

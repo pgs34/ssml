@@ -1,0 +1,25 @@
+{
+  "job_id": "main_darcy_switokd_FNO_DON_s3",
+  "dataset": "darcy",
+  "method": "switokd",
+  "models": [
+    "FNO",
+    "DeepONet"
+  ],
+  "replicas": [
+    0,
+    0
+  ],
+  "seed": 3,
+  "epochs": 1000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "raw_fixed_official_files_first800_train_first200_test_v1",
+  "role": "main",
+  "baseline_extension": "final_baselines_v1",
+  "switokd_alpha": 0.5,
+  "switokd_beta": 0.5,
+  "switokd_temperature": 1.0,
+  "teacher_index": 1
+}

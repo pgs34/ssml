@@ -1,0 +1,18 @@
+{
+  "curves_operator.png": {
+    "sha256": "40b2192da4e3e3b08bbac049b85dbedf05cf701eecce48047bfa4fdc6281bdf2",
+    "matches_final_local_png": true
+  },
+  "curves_image.png": {
+    "sha256": "48f9f40495b55af355dca142b5d821ee514cb1f135fd4c8024d12aef8bab1944",
+    "matches_final_local_png": true
+  },
+  "curves_timeseries.png": {
+    "sha256": "84d72c00988c73171572d4395d469bb1658a94c42b1dda25e7745b7c7cb917ed",
+    "matches_final_local_png": true
+  },
+  "sensitivity_forecasting.png": {
+    "sha256": "8ce7bea86d411699676b393937ded76814422f150a0c02fff9947fd1e5b5c5e0",
+    "matches_final_local_png": true
+  }
+}

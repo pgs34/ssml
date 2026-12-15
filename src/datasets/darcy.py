@@ -48,7 +48,7 @@ def get_dataset_loader(
         test_batch_sizes=[batch_size],
         train_resolution=64,
         test_resolutions=[64],
-        download=True,
+        download=False,
     )
 
     train_set, shifted_test_set = split_dataset(

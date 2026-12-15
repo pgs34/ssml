@@ -1,0 +1,21 @@
+{
+  "repository": "https://github.com/yuqinie98/PatchTST",
+  "commit": "204c21efe0b39603ad6e2ca640ef5896646ab1a9",
+  "files_sha256": {
+    "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "PatchTST_supervised/data_provider/data_loader.py": "1d49e2207ae1fa5ae7c1ddbe4be0f38e9b2a73ebc851a16e02681f26f843905e",
+    "PatchTST_supervised/layers/AutoCorrelation.py": "13c2be7df57bf7b83b165ab57f4349627b66d7ceb2cb832287fced75230bf35d",
+    "PatchTST_supervised/layers/Autoformer_EncDec.py": "512a01144804da2a64ade5c1e687b624a0257238da18ea02af0720479ea216e2",
+    "PatchTST_supervised/layers/Embed.py": "3743a14dd505f9caafb512727b10bec2d4a84d84cacc6f8936f33a5071e2a0a2",
+    "PatchTST_supervised/layers/PatchTST_backbone.py": "df67173153787c2356bdfb6491159cd754332ef7382986efe879e1fbea8ebf26",
+    "PatchTST_supervised/layers/PatchTST_layers.py": "21c06c70a90c60ee2a269b5c600c702834dea22cdfd72915e6b0f8b4a28db3f6",
+    "PatchTST_supervised/layers/RevIN.py": "e64c0ccded9228b347134e7368420d3fb10f70c75145b5ff2d8bdd8c3af59df6",
+    "PatchTST_supervised/layers/SelfAttention_Family.py": "0f6914264a4289b1260beb76382e8a75973b542ff6a27ba8482ac7c07678fc80",
+    "PatchTST_supervised/layers/Transformer_EncDec.py": "b543702cf5764d678be8d8a68d878853af022e7b55ce812d941f81b8bc6a68b6",
+    "PatchTST_supervised/models/PatchTST.py": "49d8bb865e1226d6338842f4b33c4bc6992cefb048dc2a4a5a8c410ca708586b",
+    "PatchTST_supervised/run_longExp.py": "44345cb6c6a5e7a6ff95b8e95c988aef3386d9fff7ddd23cb5fee5d3a151bdfc",
+    "PatchTST_supervised/scripts/PatchTST/etth1.sh": "556c87cd7dd795094ff6cb73465e84c90686017e1535e0ba23ed43683b9b0897",
+    "PatchTST_supervised/scripts/PatchTST/weather.sh": "3f9e2d58fa3f3cb725f7d10b98e99fa1226c07899c2d4a20f7c9eae98a7f386b",
+    "PatchTST_supervised/utils/tools.py": "80c2f839674069a140d022fad1ede524dda4bfab79d9e6ad87c21bcf8f1d5390"
+  }
+}

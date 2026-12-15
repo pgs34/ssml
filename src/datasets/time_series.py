@@ -18,15 +18,11 @@ DOWNLOAD_URLS: Dict[TSDatasetName, Tuple[str, ...]] = {
     "ETTh1": ("https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv",),
     "ETTh2": ("https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh2.csv",),
     "ETTm1": ("https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTm1.csv",),
-    "Weather": (
-        "https://raw.githubusercontent.com/thuml/Time-Series-Library/main/dataset/weather/weather.csv",
-        "https://raw.githubusercontent.com/thuml/Autoformer/main/dataset/weather/weather.csv",
-    ),
+    "Weather": (),
     "Electricity": (),
     "Traffic": (),
 }
 TIME_SERIES_LIBRARY_DRIVE_FOLDER = "https://drive.google.com/drive/folders/1l51QsKvQPcqILT3DwfjCgx8Dsg2rpjot"
-JENA_WEATHER_URL = "https://storage.googleapis.com/tensorflow/tf-keras-datasets/jena_climate_2009_2016.csv.zip"
 
 
 class TSDataset(Dataset):
@@ -164,10 +160,10 @@ def _download_dataset(dataset_name: TSDatasetName, data_root: str, data_path: st
 
     if dataset_name == "Weather":
         try:
-            _download_jena_weather(data_path)
+            _download_weather_tslib(data_path)
             return
         except Exception as exc:
-            errors.append(f"{JENA_WEATHER_URL}: {exc}")
+            errors.append(f"thuml/Time-Series-Library weather: {exc}")
 
     try:
         _download_time_series_library_folder(data_root)
@@ -201,30 +197,22 @@ def _download_time_series_library_folder(data_root: str) -> None:
     )
 
 
+def _download_weather_tslib(data_path: str) -> None:
+    huggingface_hub = import_module("huggingface_hub")
+    os.makedirs(os.path.dirname(data_path), exist_ok=True)
+
+    print(f"Downloading Weather dataset from THUML Time-Series-Library to {data_path}")
+    src = huggingface_hub.hf_hub_download(
+        repo_id="thuml/Time-Series-Library",
+        filename="weather/weather.csv",
+        repo_type="dataset",
+    )
+    shutil.copy2(src, data_path)
+
+
 def _find_downloaded_csv(data_root: str, filename: str) -> Optional[str]:
     for root, _, files in os.walk(data_root):
         if filename in files:
             return os.path.join(root, filename)
     return None
 
-
-def _download_jena_weather(data_path: str) -> None:
-    os.makedirs(os.path.dirname(data_path), exist_ok=True)
-    zip_path = f"{data_path}.zip"
-    extracted_csv = "jena_climate_2009_2016.csv"
-
-    print(f"Downloading Weather dataset from Jena climate archive to {data_path}")
-    with urllib.request.urlopen(JENA_WEATHER_URL, timeout=120) as response:
-        with open(zip_path, "wb") as f:
-            shutil.copyfileobj(response, f)
-
-    try:
-        with zipfile.ZipFile(zip_path) as zf:
-            with zf.open(extracted_csv) as source:
-                df = pd.read_csv(source)
-        if "Date Time" in df.columns:
-            df = df.rename(columns={"Date Time": "date"})
-        df.to_csv(data_path, index=False)
-    finally:
-        if os.path.exists(zip_path):
-            os.remove(zip_path)

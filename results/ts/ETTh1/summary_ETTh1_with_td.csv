@@ -1,0 +1,2 @@
+dataset,pair,metric,independent_mean,independent_std,dml_mean,dml_std,td_mean,td_std,ssml_mean,ssml_std,vs_solo,vs_td
+ETTh1,PT+TM,MSE x 1e-2,50.84496268689575,0.8825830699761955,45.11234323255281,0.5628795990743068,47.87665142881804,1.159106689641218,44.613703029920266,0.24844709111521865,12.3% down,6.8% down

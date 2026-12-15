@@ -1,0 +1,1294 @@
+{
+  "summaries": [
+    {
+      "dataset": "ETTh1",
+      "model": "PatchTST",
+      "group": "solo",
+      "mean": 0.5164597987660102,
+      "sample_sd": 0.012756890970037023,
+      "per_seed": [
+        {
+          "test_mse": 0.5329691230606494,
+          "branch": 1,
+          "selected_epoch": 62,
+          "initial_state_sha256": "411bad57529ff63685d0a2582b0c02f12e551435d0535cc86a1696dabdf8e14d",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s0"
+        },
+        {
+          "test_mse": 0.5012052706566319,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "471dcb5b1ef72f108fea3768568d665b552c85a60ec6464d2af7ce42b42eeb6f",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s1"
+        },
+        {
+          "test_mse": 0.5156295431507559,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "a4a69e9af128a338bb63ef30413df80197d4d236ed664c12e62fd1f7ca05d6eb",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s2"
+        },
+        {
+          "test_mse": 0.5247597317987687,
+          "branch": 1,
+          "selected_epoch": 40,
+          "initial_state_sha256": "d4c40f50112e41926f943dfe60368590b61d11d86ed9011ce757203f84bdcea0",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s3"
+        },
+        {
+          "test_mse": 0.5077353251632456,
+          "branch": 1,
+          "selected_epoch": 9,
+          "initial_state_sha256": "28ef02f2ecdf2e29280c1d285f4ad1df66e1e9fa8f8e02857b352a5ba44da369",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "PatchTST",
+      "group": "homo",
+      "mean": 0.48482398724423215,
+      "sample_sd": 0.016993629961155415,
+      "per_seed": [
+        {
+          "test_mse": 0.476239289372154,
+          "branch": 1,
+          "selected_epoch": 10,
+          "initial_state_sha256": "411bad57529ff63685d0a2582b0c02f12e551435d0535cc86a1696dabdf8e14d",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s0"
+        },
+        {
+          "test_mse": 0.47476877730438605,
+          "branch": 1,
+          "selected_epoch": 9,
+          "initial_state_sha256": "471dcb5b1ef72f108fea3768568d665b552c85a60ec6464d2af7ce42b42eeb6f",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s1"
+        },
+        {
+          "test_mse": 0.4758113345044033,
+          "branch": 1,
+          "selected_epoch": 11,
+          "initial_state_sha256": "a4a69e9af128a338bb63ef30413df80197d4d236ed664c12e62fd1f7ca05d6eb",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s2"
+        },
+        {
+          "test_mse": 0.48257591542438566,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "d4c40f50112e41926f943dfe60368590b61d11d86ed9011ce757203f84bdcea0",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s3"
+        },
+        {
+          "test_mse": 0.5147246196158316,
+          "branch": 1,
+          "selected_epoch": 30,
+          "initial_state_sha256": "28ef02f2ecdf2e29280c1d285f4ad1df66e1e9fa8f8e02857b352a5ba44da369",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "PatchTST",
+      "group": "hetero",
+      "mean": 0.4465206263067681,
+      "sample_sd": 0.004550107357189368,
+      "per_seed": [
+        {
+          "test_mse": 0.44586799951447764,
+          "branch": 1,
+          "selected_epoch": 22,
+          "initial_state_sha256": "411bad57529ff63685d0a2582b0c02f12e551435d0535cc86a1696dabdf8e14d",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s0"
+        },
+        {
+          "test_mse": 0.4412892013934648,
+          "branch": 1,
+          "selected_epoch": 9,
+          "initial_state_sha256": "471dcb5b1ef72f108fea3768568d665b552c85a60ec6464d2af7ce42b42eeb6f",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s1"
+        },
+        {
+          "test_mse": 0.4495278326285069,
+          "branch": 1,
+          "selected_epoch": 10,
+          "initial_state_sha256": "a4a69e9af128a338bb63ef30413df80197d4d236ed664c12e62fd1f7ca05d6eb",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s2"
+        },
+        {
+          "test_mse": 0.45253282041577797,
+          "branch": 1,
+          "selected_epoch": 11,
+          "initial_state_sha256": "d4c40f50112e41926f943dfe60368590b61d11d86ed9011ce757203f84bdcea0",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s3"
+        },
+        {
+          "test_mse": 0.44338527758161317,
+          "branch": 1,
+          "selected_epoch": 21,
+          "initial_state_sha256": "28ef02f2ecdf2e29280c1d285f4ad1df66e1e9fa8f8e02857b352a5ba44da369",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "TSMixer",
+      "group": "solo",
+      "mean": 0.4947980067318398,
+      "sample_sd": 0.013415995295530742,
+      "per_seed": [
+        {
+          "test_mse": 0.4895098308559484,
+          "branch": 1,
+          "selected_epoch": 9,
+          "initial_state_sha256": "ccde0990e6033b26b5f0d1716da0d7d6e4eb240a956f0f5e60fa16a5508834b9",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s0"
+        },
+        {
+          "test_mse": 0.49119282955815663,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "5891cf6c89b4cb645f2175b6b71c7525c25bc3e600dba3264838137bed27e8f2",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s1"
+        },
+        {
+          "test_mse": 0.49488253644986346,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "828d3cd297d53d436c4bfc6bae2fdd1ad8384ddd9272e420b70751434c357ab5",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s2"
+        },
+        {
+          "test_mse": 0.5170936003459152,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "51adfc42cd1232b8b7b6de2a65789ae246f87a9b9baad5c89712251739a175cb",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s3"
+        },
+        {
+          "test_mse": 0.48131123644931567,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "4fac66a90eccdf66f6252799ff0408899dac0a16a355570cb6c965b1e7a620f3",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "TSMixer",
+      "group": "homo",
+      "mean": 0.4789879816069667,
+      "sample_sd": 0.007485404866675529,
+      "per_seed": [
+        {
+          "test_mse": 0.4677673468541365,
+          "branch": 1,
+          "selected_epoch": 12,
+          "initial_state_sha256": "ccde0990e6033b26b5f0d1716da0d7d6e4eb240a956f0f5e60fa16a5508834b9",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s0"
+        },
+        {
+          "test_mse": 0.47846793784807834,
+          "branch": 1,
+          "selected_epoch": 9,
+          "initial_state_sha256": "5891cf6c89b4cb645f2175b6b71c7525c25bc3e600dba3264838137bed27e8f2",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s1"
+        },
+        {
+          "test_mse": 0.4842806502791104,
+          "branch": 1,
+          "selected_epoch": 11,
+          "initial_state_sha256": "828d3cd297d53d436c4bfc6bae2fdd1ad8384ddd9272e420b70751434c357ab5",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s2"
+        },
+        {
+          "test_mse": 0.48716936976722996,
+          "branch": 1,
+          "selected_epoch": 14,
+          "initial_state_sha256": "51adfc42cd1232b8b7b6de2a65789ae246f87a9b9baad5c89712251739a175cb",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s3"
+        },
+        {
+          "test_mse": 0.47725460328627833,
+          "branch": 1,
+          "selected_epoch": 18,
+          "initial_state_sha256": "4fac66a90eccdf66f6252799ff0408899dac0a16a355570cb6c965b1e7a620f3",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "ETTh1",
+      "model": "TSMixer",
+      "group": "hetero",
+      "mean": 0.48068772055772424,
+      "sample_sd": 0.008663520175801253,
+      "per_seed": [
+        {
+          "test_mse": 0.4738926423638522,
+          "branch": 2,
+          "selected_epoch": 22,
+          "initial_state_sha256": "ccde0990e6033b26b5f0d1716da0d7d6e4eb240a956f0f5e60fa16a5508834b9",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s0"
+        },
+        {
+          "test_mse": 0.47401338196800374,
+          "branch": 2,
+          "selected_epoch": 9,
+          "initial_state_sha256": "5891cf6c89b4cb645f2175b6b71c7525c25bc3e600dba3264838137bed27e8f2",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s1"
+        },
+        {
+          "test_mse": 0.48946213495758684,
+          "branch": 2,
+          "selected_epoch": 10,
+          "initial_state_sha256": "828d3cd297d53d436c4bfc6bae2fdd1ad8384ddd9272e420b70751434c357ab5",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s2"
+        },
+        {
+          "test_mse": 0.4908292762888794,
+          "branch": 2,
+          "selected_epoch": 11,
+          "initial_state_sha256": "51adfc42cd1232b8b7b6de2a65789ae246f87a9b9baad5c89712251739a175cb",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s3"
+        },
+        {
+          "test_mse": 0.47524116721029874,
+          "branch": 2,
+          "selected_epoch": 21,
+          "initial_state_sha256": "4fac66a90eccdf66f6252799ff0408899dac0a16a355570cb6c965b1e7a620f3",
+          "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "Weather",
+      "model": "PatchTST",
+      "group": "solo",
+      "mean": 0.17221652861223552,
+      "sample_sd": 0.0028248565339791874,
+      "per_seed": [
+        {
+          "test_mse": 0.1715758572536072,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "9bed88d1cbfc29663224ad70cfe17543423755832c668be25dd7a9d299747866",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s0"
+        },
+        {
+          "test_mse": 0.1730277746789049,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "031a5f4dec7d35ed5a7eda6963311c8438530d7f4e756ece1ac90878c920365c",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s1"
+        },
+        {
+          "test_mse": 0.16802202720106243,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "8ab79e957f113f11e07e7d095c6ef3625cb3fb6d938cfe3ac813cf1931f6778e",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s2"
+        },
+        {
+          "test_mse": 0.17583486094933753,
+          "branch": 1,
+          "selected_epoch": 37,
+          "initial_state_sha256": "fd42945242585bb4f9a6fa4c0ee4bd60038ef496adb8512490dd6790ae05af70",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s3"
+        },
+        {
+          "test_mse": 0.17262212297826554,
+          "branch": 1,
+          "selected_epoch": 8,
+          "initial_state_sha256": "311e39e8ec9961e3f4c9cdc7d9ba34dbb85199446ac5ac21ecf6b450c02a2fa6",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "Weather",
+      "model": "PatchTST",
+      "group": "homo",
+      "mean": 0.16552786768125444,
+      "sample_sd": 0.002928080759264268,
+      "per_seed": [
+        {
+          "test_mse": 0.1633676576949284,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "9bed88d1cbfc29663224ad70cfe17543423755832c668be25dd7a9d299747866",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s0"
+        },
+        {
+          "test_mse": 0.17061172424125465,
+          "branch": 1,
+          "selected_epoch": 8,
+          "initial_state_sha256": "031a5f4dec7d35ed5a7eda6963311c8438530d7f4e756ece1ac90878c920365c",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s1"
+        },
+        {
+          "test_mse": 0.1649184122273306,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "8ab79e957f113f11e07e7d095c6ef3625cb3fb6d938cfe3ac813cf1931f6778e",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s2"
+        },
+        {
+          "test_mse": 0.16376523648917776,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "fd42945242585bb4f9a6fa4c0ee4bd60038ef496adb8512490dd6790ae05af70",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s3"
+        },
+        {
+          "test_mse": 0.16497630775358077,
+          "branch": 1,
+          "selected_epoch": 8,
+          "initial_state_sha256": "311e39e8ec9961e3f4c9cdc7d9ba34dbb85199446ac5ac21ecf6b450c02a2fa6",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "Weather",
+      "model": "PatchTST",
+      "group": "hetero",
+      "mean": 0.16370323928837158,
+      "sample_sd": 0.0015047681559228789,
+      "per_seed": [
+        {
+          "test_mse": 0.16465937120764224,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "9bed88d1cbfc29663224ad70cfe17543423755832c668be25dd7a9d299747866",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s0"
+        },
+        {
+          "test_mse": 0.16193591523611506,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "031a5f4dec7d35ed5a7eda6963311c8438530d7f4e756ece1ac90878c920365c",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s1"
+        },
+        {
+          "test_mse": 0.1651912698737237,
+          "branch": 1,
+          "selected_epoch": 9,
+          "initial_state_sha256": "8ab79e957f113f11e07e7d095c6ef3625cb3fb6d938cfe3ac813cf1931f6778e",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s2"
+        },
+        {
+          "test_mse": 0.16449980818797247,
+          "branch": 1,
+          "selected_epoch": 8,
+          "initial_state_sha256": "fd42945242585bb4f9a6fa4c0ee4bd60038ef496adb8512490dd6790ae05af70",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s3"
+        },
+        {
+          "test_mse": 0.16222983193640444,
+          "branch": 1,
+          "selected_epoch": 8,
+          "initial_state_sha256": "311e39e8ec9961e3f4c9cdc7d9ba34dbb85199446ac5ac21ecf6b450c02a2fa6",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "Weather",
+      "model": "TSMixer",
+      "group": "solo",
+      "mean": 0.17229408706988056,
+      "sample_sd": 0.0018173946509329082,
+      "per_seed": [
+        {
+          "test_mse": 0.17276626664366493,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "5bd19aaf8249e8e3b0e87190ed5679dc1ed12beeafc6b7b2d6eb22c671274d91",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s0"
+        },
+        {
+          "test_mse": 0.17141751675120398,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "93f66ea40bb22ac0f7a5e14e739aecf8a573a84f403bc834def97b238664aeed",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s1"
+        },
+        {
+          "test_mse": 0.17210112458603685,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "f4c1e455dbbc0d9b1d91e8a4441279ab3d463cd6e1de2e8e4f9a38e65cb97e46",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s2"
+        },
+        {
+          "test_mse": 0.1750427345244181,
+          "branch": 1,
+          "selected_epoch": 6,
+          "initial_state_sha256": "5772a6cb48029e4097342dfa5202a7b5e313fd22b019f358d0dde2e8bc6cc483",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s3"
+        },
+        {
+          "test_mse": 0.17014279284407893,
+          "branch": 1,
+          "selected_epoch": 8,
+          "initial_state_sha256": "4a8c0b17a874be89ef2934ea739afcebafad722913649cc4df02f4b51dc465d7",
+          "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "Weather",
+      "model": "TSMixer",
+      "group": "homo",
+      "mean": 0.16631661043969942,
+      "sample_sd": 0.0025671437478091753,
+      "per_seed": [
+        {
+          "test_mse": 0.1652970080064824,
+          "branch": 1,
+          "selected_epoch": 13,
+          "initial_state_sha256": "5bd19aaf8249e8e3b0e87190ed5679dc1ed12beeafc6b7b2d6eb22c671274d91",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s0"
+        },
+        {
+          "test_mse": 0.16488125845708837,
+          "branch": 1,
+          "selected_epoch": 7,
+          "initial_state_sha256": "93f66ea40bb22ac0f7a5e14e739aecf8a573a84f403bc834def97b238664aeed",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s1"
+        },
+        {
+          "test_mse": 0.16703121812374966,
+          "branch": 1,
+          "selected_epoch": 20,
+          "initial_state_sha256": "f4c1e455dbbc0d9b1d91e8a4441279ab3d463cd6e1de2e8e4f9a38e65cb97e46",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s2"
+        },
+        {
+          "test_mse": 0.17044531231830282,
+          "branch": 1,
+          "selected_epoch": 16,
+          "initial_state_sha256": "5772a6cb48029e4097342dfa5202a7b5e313fd22b019f358d0dde2e8bc6cc483",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s3"
+        },
+        {
+          "test_mse": 0.16392825529287378,
+          "branch": 1,
+          "selected_epoch": 11,
+          "initial_state_sha256": "4a8c0b17a874be89ef2934ea739afcebafad722913649cc4df02f4b51dc465d7",
+          "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s4"
+        }
+      ]
+    },
+    {
+      "dataset": "Weather",
+      "model": "TSMixer",
+      "group": "hetero",
+      "mean": 0.16267543072539653,
+      "sample_sd": 0.00035750617718252056,
+      "per_seed": [
+        {
+          "test_mse": 0.1631324124248979,
+          "branch": 2,
+          "selected_epoch": 6,
+          "initial_state_sha256": "5bd19aaf8249e8e3b0e87190ed5679dc1ed12beeafc6b7b2d6eb22c671274d91",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s0"
+        },
+        {
+          "test_mse": 0.16260488767488995,
+          "branch": 2,
+          "selected_epoch": 6,
+          "initial_state_sha256": "93f66ea40bb22ac0f7a5e14e739aecf8a573a84f403bc834def97b238664aeed",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s1"
+        },
+        {
+          "test_mse": 0.16214129988217238,
+          "branch": 2,
+          "selected_epoch": 9,
+          "initial_state_sha256": "f4c1e455dbbc0d9b1d91e8a4441279ab3d463cd6e1de2e8e4f9a38e65cb97e46",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s2"
+        },
+        {
+          "test_mse": 0.16277409437113338,
+          "branch": 2,
+          "selected_epoch": 8,
+          "initial_state_sha256": "5772a6cb48029e4097342dfa5202a7b5e313fd22b019f358d0dde2e8bc6cc483",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s3"
+        },
+        {
+          "test_mse": 0.16272445927388898,
+          "branch": 2,
+          "selected_epoch": 8,
+          "initial_state_sha256": "4a8c0b17a874be89ef2934ea739afcebafad722913649cc4df02f4b51dc465d7",
+          "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s4"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s0",
+      "selected_epoch": 62,
+      "selected_test": [
+        0.5329691230606494
+      ],
+      "history_sha256": "c8bd71e73b67a490ca84dc0d220fadf63d8650a09816c2f8d193f2ac85f3d8a1"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s0",
+      "selected_epoch": 9,
+      "selected_test": [
+        0.4895098308559484
+      ],
+      "history_sha256": "4f2a54b4e8940d7fc722c0b51d6deeb453ee82d1ee9185d77fe97a8f7348d70f"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s0",
+      "selected_epoch": 22,
+      "selected_test": [
+        0.44586799951447764,
+        0.4738926423638522
+      ],
+      "history_sha256": "6f04920c4ad1a0e06e4ff882af23a9d5290be2b46498de9ffb9cba25561adb41"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s0",
+      "selected_epoch": 10,
+      "selected_test": [
+        0.476239289372154,
+        0.47658448573842505
+      ],
+      "history_sha256": "897b5f1050a200a7562b90e15a915b062a2a3572d76ec96f1ba5c5f5888ce2cc"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s0",
+      "selected_epoch": 12,
+      "selected_test": [
+        0.4677673468541365,
+        0.4711372745337738
+      ],
+      "history_sha256": "d195c7556b735d629174f5632babe66a98a71599a54b7752977f0b1021818318"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s1",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.5012052706566319
+      ],
+      "history_sha256": "a4c503f5295ed2ffd1e02db946dae6d53244f971301f7aeb806c47e41cfc1872"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s1",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.49119282955815663
+      ],
+      "history_sha256": "d3c383207349fcde947f4ebab9a049c4acc774ed1d78d7333c5ffe2eaf2c8e59"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s1",
+      "selected_epoch": 9,
+      "selected_test": [
+        0.4412892013934648,
+        0.47401338196800374
+      ],
+      "history_sha256": "d435c35d5868345ddeb5d8c8720c1974360fc42907bcc28b78c944242ae73646"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s1",
+      "selected_epoch": 9,
+      "selected_test": [
+        0.47476877730438605,
+        0.47703200014466113
+      ],
+      "history_sha256": "c85f97d3e317c686c9e1ca4c12d32a82780c41ccf99f8e40c8b6289047035352"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s1",
+      "selected_epoch": 9,
+      "selected_test": [
+        0.47846793784807834,
+        0.4827041750925703
+      ],
+      "history_sha256": "83e2bf41f9f8be8c8d9c3d74127b0f78d168d6dbf93e677872e4a76d511156fc"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s2",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.5156295431507559
+      ],
+      "history_sha256": "69ebc2116c943edfca109e3f5a488405a1f901d372e995d8e2678291dfadbc18"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s2",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.49488253644986346
+      ],
+      "history_sha256": "8eef06fd587dc7dee5e576a4fd0da68e9a1a4a23102641ae782bcdc6faf794aa"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s2",
+      "selected_epoch": 10,
+      "selected_test": [
+        0.4495278326285069,
+        0.48946213495758684
+      ],
+      "history_sha256": "cfffde468f5d063699adb8bdec5ab8c92c8961e3890540dc06e82a7f43429d0a"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s2",
+      "selected_epoch": 11,
+      "selected_test": [
+        0.4758113345044033,
+        0.5163103529089519
+      ],
+      "history_sha256": "3a3997ba46249e503bcb6bfc34ad88f4fa238331376698273e394d42c83aa362"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s2",
+      "selected_epoch": 11,
+      "selected_test": [
+        0.4842806502791104,
+        0.47798792979305704
+      ],
+      "history_sha256": "102c54c966980c47db76eebd9b8c32f6ff9b06bbc3bbb37d68ea454b8ab33a29"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s3",
+      "selected_epoch": 40,
+      "selected_test": [
+        0.5247597317987687
+      ],
+      "history_sha256": "8f289a3d800825bd0b31d3f766b448d36911ccfc731815593f1234e787dbb3f4"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s3",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.5170936003459152
+      ],
+      "history_sha256": "c644ea1e5e09336220e269b6231dfc5665c55cdb6c980a5850d70f909185bb7c"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s3",
+      "selected_epoch": 11,
+      "selected_test": [
+        0.45253282041577797,
+        0.4908292762888794
+      ],
+      "history_sha256": "dd96a0de046daf54f6cdbfaa418844fd92c16eb2fb13cb1fa787049557b3a655"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s3",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.48257591542438566,
+        0.49080757543449516
+      ],
+      "history_sha256": "2b02c0c938ffc91ec63081d1d0c5acfd9e5b14bb0f366e73139ca70c508bc3d7"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s3",
+      "selected_epoch": 14,
+      "selected_test": [
+        0.48716936976722996,
+        0.4775566765803647
+      ],
+      "history_sha256": "aab8a8b547b4df61fb45c5be716ee5a79cdc79bf31ce7c7344e8f8dd337707fe"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_PT_s4",
+      "selected_epoch": 9,
+      "selected_test": [
+        0.5077353251632456
+      ],
+      "history_sha256": "b714a14e49e4a97f823089b983ef8f3d9c030088279d3531fb8ace3f2775c31b"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_solo_TM_s4",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.48131123644931567
+      ],
+      "history_sha256": "1686d1c8af5a20623d58ff5ec4163e040727ed86a405784dd9517b359543d493"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__main_ETTh1_ssml_PT_TM_s4",
+      "selected_epoch": 21,
+      "selected_test": [
+        0.44338527758161317,
+        0.47524116721029874
+      ],
+      "history_sha256": "fc80565bc402169a97705dc2c42153fcabc187872aa8eba4761f5d1923d76afc"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_PT_PTr1_s4",
+      "selected_epoch": 30,
+      "selected_test": [
+        0.5147246196158316,
+        0.48123231513594705
+      ],
+      "history_sha256": "1398f2e70f9214d4b5db3bbf891d7445132604bdd73281f8c221039c1a43203c"
+    },
+    {
+      "dataset": "ETTh1",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_ETTh1_ssml_TM_TMr1_s4",
+      "selected_epoch": 18,
+      "selected_test": [
+        0.47725460328627833,
+        0.48263700961910466
+      ],
+      "history_sha256": "c73f6e9b3d42fe3b062c1f5ea991bb69e23495201634027d522d5889489c4a45"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s0",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.1715758572536072
+      ],
+      "history_sha256": "cc6100f13eda7343d69d000ed16e7247e7ec415c19ebd45983fa04f76cbab64a"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s0",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.17276626664366493
+      ],
+      "history_sha256": "2ce0c959c3b510204f6eb8849646848c6ed1531439ecbea18defa8c86fa8d213"
+    },
+    {
+      "dataset": "Weather",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s0",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.16465937120764224,
+        0.1631324124248979
+      ],
+      "history_sha256": "03dcae1dd2b9123be1caae7d499d3475c0510cde29e88534c76616706f29417a"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s0",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.1633676576949284,
+        0.1649249925706799
+      ],
+      "history_sha256": "400478f6ff6a4b7ce3094f0cdba07a72b7d09cc877b59242a01d2d74f542cd9b"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 0,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s0",
+      "selected_epoch": 13,
+      "selected_test": [
+        0.1652970080064824,
+        0.1690118914483527
+      ],
+      "history_sha256": "fc7a8e9348bdd5f9116313e86f476723cff7351e132d3ae6fbff83e511440ba2"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s1",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.1730277746789049
+      ],
+      "history_sha256": "f8905df6104845077d2f23be3b2a122db55152e4d456550c6fe136c181bdc10f"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s1",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.17141751675120398
+      ],
+      "history_sha256": "e86172707892d9340d6d652e60142414a2b886ab4f463326490ed8deac0a1816"
+    },
+    {
+      "dataset": "Weather",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s1",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.16193591523611506,
+        0.16260488767488995
+      ],
+      "history_sha256": "cb06288b7db25fc64aabf5bc3c086408245d6e51398dc68fb8133ee04e761dd0"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s1",
+      "selected_epoch": 8,
+      "selected_test": [
+        0.17061172424125465,
+        0.16802029619585784
+      ],
+      "history_sha256": "8138283d56b635f5a82f7cff03e938e4cff71e08e43fc12737b2bdfba95882ed"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 1,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s1",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.16488125845708837,
+        0.16686912186245545
+      ],
+      "history_sha256": "8004ad4e4a5ddade8dc2e711355c481ca4de5b0c1817b85b5b3d2df347032ed2"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s2",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.16802202720106243
+      ],
+      "history_sha256": "9a1d584782649574305f6ef552f2834530b1f9d0f92cecbb0357d7b21f636922"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s2",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.17210112458603685
+      ],
+      "history_sha256": "412c87893472a7269ee921327977fd680fe1134e6966f836edfac391d6b7c685"
+    },
+    {
+      "dataset": "Weather",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s2",
+      "selected_epoch": 9,
+      "selected_test": [
+        0.1651912698737237,
+        0.16214129988217238
+      ],
+      "history_sha256": "971fa4dec3c33d79a1dd5bcf65cb4305fc86e44905a0a164d45852d00496493d"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s2",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.1649184122273306,
+        0.1669655381094302
+      ],
+      "history_sha256": "bb8b61e4da7c884ce9ee60ca589ee8638775c48fa80ebd646e1689d6a79b43ba"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 2,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s2",
+      "selected_epoch": 20,
+      "selected_test": [
+        0.16703121812374966,
+        0.1667859107359119
+      ],
+      "history_sha256": "a13ee4d99f0d395602a037ad8d72f80e028cb3e3ff21f9934698171b4e80c369"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s3",
+      "selected_epoch": 37,
+      "selected_test": [
+        0.17583486094933753
+      ],
+      "history_sha256": "952e78bcc70f99b1d97f785128d38668ba00c2b795a694c21cc47ac8167e1099"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s3",
+      "selected_epoch": 6,
+      "selected_test": [
+        0.1750427345244181
+      ],
+      "history_sha256": "2ed683da0645eb7c1fa9a74a96b3d31a2408ccc81a8d9bd27b2c4b048db76f81"
+    },
+    {
+      "dataset": "Weather",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s3",
+      "selected_epoch": 8,
+      "selected_test": [
+        0.16449980818797247,
+        0.16277409437113338
+      ],
+      "history_sha256": "3959bbadfa9a78791de0cca3836f7187af1dfddf692bcc539ff1d35b6c3d9e5a"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s3",
+      "selected_epoch": 7,
+      "selected_test": [
+        0.16376523648917776,
+        0.1657705494505867
+      ],
+      "history_sha256": "46af5fd7bc02c09284c35576831bb66790e9b0861972f15705708672637af8d7"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 3,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s3",
+      "selected_epoch": 16,
+      "selected_test": [
+        0.17044531231830282,
+        0.16967404856857765
+      ],
+      "history_sha256": "117b9dec6a8c569d380d53456c9a7603ce1a520146598792dc8693635f4c5f62"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "PatchTST"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_PT_s4",
+      "selected_epoch": 8,
+      "selected_test": [
+        0.17262212297826554
+      ],
+      "history_sha256": "7bc21793332d8bfaf3c0fefb56df2988175bea591d809ca75203fe3cad4d44db"
+    },
+    {
+      "dataset": "Weather",
+      "group": "solo",
+      "models": [
+        "TSMixer"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__main_Weather_solo_TM_s4",
+      "selected_epoch": 8,
+      "selected_test": [
+        0.17014279284407893
+      ],
+      "history_sha256": "bb35077f939000b5ef50d189a5c2588f630a3b9d391127f87525ab7452302fd8"
+    },
+    {
+      "dataset": "Weather",
+      "group": "hetero",
+      "models": [
+        "PatchTST",
+        "TSMixer"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__main_Weather_ssml_PT_TM_s4",
+      "selected_epoch": 8,
+      "selected_test": [
+        0.16222983193640444,
+        0.16272445927388898
+      ],
+      "history_sha256": "a8b8a9740501d5ed8e39e7d0f8485318a1b5b187c521fffbee1c7eb0da592acb"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "PatchTST",
+        "PatchTST"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_PT_PTr1_s4",
+      "selected_epoch": 8,
+      "selected_test": [
+        0.16497630775358077,
+        0.16521011959941584
+      ],
+      "history_sha256": "eeb2766f217a1b8aeab1711ead1998fe5f43b64b48358a477ea925c4a782fc65"
+    },
+    {
+      "dataset": "Weather",
+      "group": "homo",
+      "models": [
+        "TSMixer",
+        "TSMixer"
+      ],
+      "seed": 4,
+      "run_id": "reviewer_r2_20261019__forecast_appendix_Weather_ssml_TM_TMr1_s4",
+      "selected_epoch": 11,
+      "selected_test": [
+        0.16392825529287378,
+        0.16328002751103518
+      ],
+      "history_sha256": "c4d8efe98af913d253562c7f8147e499101b3964f4cd7f1a67eaec7c096d9b64"
+    }
+  ]
+}

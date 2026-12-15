@@ -1,0 +1,9 @@
+/runs/
+/data/
+/generated/
+__pycache__/
+*.py[cod]
+*.log
+*.pt
+*.pth
+.ipynb_checkpoints/

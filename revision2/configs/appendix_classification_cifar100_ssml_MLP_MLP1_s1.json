@@ -1,0 +1,20 @@
+{
+  "job_id": "appendix_classification_cifar100_ssml_MLP_MLP1_s1",
+  "dataset": "cifar100",
+  "method": "ssml",
+  "models": [
+    "MLP",
+    "MLP"
+  ],
+  "replicas": [
+    0,
+    1
+  ],
+  "seed": 1,
+  "epochs": 2000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "appendix_classification"
+}

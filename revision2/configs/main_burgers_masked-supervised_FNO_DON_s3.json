@@ -1,0 +1,20 @@
+{
+  "job_id": "main_burgers_masked-supervised_FNO_DON_s3",
+  "dataset": "burgers",
+  "method": "masked-supervised",
+  "models": [
+    "FNO",
+    "DeepONet"
+  ],
+  "replicas": [
+    0,
+    0
+  ],
+  "seed": 3,
+  "epochs": 1000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "main"
+}

@@ -1,0 +1,18 @@
+{
+  "job_id": "main_cifar10_solo_MLP_s0",
+  "dataset": "cifar10",
+  "method": "solo",
+  "models": [
+    "MLP"
+  ],
+  "replicas": [
+    0
+  ],
+  "seed": 0,
+  "epochs": 2000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "main"
+}

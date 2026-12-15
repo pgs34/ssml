@@ -1,0 +1,1248 @@
+{
+  "summary": [
+    {
+      "dataset": "ETTh1",
+      "tau": 0.0,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        7
+      ],
+      "selected_mse_mean": 0.4630308808009038,
+      "selected_mse_sample_sd": 0.009146724470281335,
+      "last10_mse_mean": 0.5005397573362365,
+      "last10_mse_sample_sd": 0.00418112184538129,
+      "late_drift_mean": 0.03750887653533265,
+      "late_drift_sample_sd": 0.004965602624900065
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.0,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        7
+      ],
+      "selected_mse_mean": 0.43841489072787815,
+      "selected_mse_sample_sd": 0.010328350478019506,
+      "last10_mse_mean": 0.48395104061530303,
+      "last10_mse_sample_sd": 0.0016394396599290187,
+      "late_drift_mean": 0.04553614988742488,
+      "late_drift_sample_sd": 0.008688910818090487
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.0,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        7
+      ],
+      "selected_mse_mean": 0.48764687087392944,
+      "selected_mse_sample_sd": 0.007965098462543126,
+      "last10_mse_mean": 0.5171284740571699,
+      "last10_mse_sample_sd": 0.006722804030833483,
+      "late_drift_mean": 0.029481603183240418,
+      "late_drift_sample_sd": 0.0012422944317096421
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.0025,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        24,
+        17
+      ],
+      "selected_mse_mean": 0.45619621575171543,
+      "selected_mse_sample_sd": 0.0071265900451675255,
+      "last10_mse_mean": 0.4572272781227754,
+      "last10_mse_sample_sd": 0.00016872435128393153,
+      "late_drift_mean": 0.005337485344028059,
+      "late_drift_sample_sd": 0.0025649865847295642
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.0025,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        24,
+        17
+      ],
+      "selected_mse_mean": 0.43981313721062976,
+      "selected_mse_sample_sd": 0.007544957913776103,
+      "last10_mse_mean": 0.44477271540142294,
+      "last10_mse_sample_sd": 0.0012369662969743899,
+      "late_drift_mean": 0.008231228060930046,
+      "late_drift_sample_sd": 0.005078713081700368
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.0025,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        24,
+        17
+      ],
+      "selected_mse_mean": 0.47257929429280104,
+      "selected_mse_sample_sd": 0.006708222176558909,
+      "last10_mse_mean": 0.46968184084412784,
+      "last10_mse_sample_sd": 0.0008995175944065662,
+      "late_drift_mean": 0.002443742627126072,
+      "late_drift_sample_sd": 5.1260087758760274e-05
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 0,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        5,
+        4
+      ],
+      "selected_mse_mean": 0.4734568683350629,
+      "selected_mse_sample_sd": 0.006833683888109699,
+      "last10_mse_mean": 0.45523318567316606,
+      "last10_mse_sample_sd": 0.002529540867011989,
+      "late_drift_mean": 0.014039002244214005,
+      "late_drift_sample_sd": 0.002264905485127445
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 0,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        5,
+        4
+      ],
+      "selected_mse_mean": 0.4343018926950974,
+      "selected_mse_sample_sd": 0.002115315565620414,
+      "last10_mse_mean": 0.44631940347813326,
+      "last10_mse_sample_sd": 0.008403564510740891,
+      "late_drift_mean": 0.019718770437306216,
+      "late_drift_sample_sd": 0.006661278014440159
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 0,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        5,
+        4
+      ],
+      "selected_mse_mean": 0.5126118439750285,
+      "selected_mse_sample_sd": 0.011552052210598983,
+      "last10_mse_mean": 0.46414696786819887,
+      "last10_mse_sample_sd": 0.003344482776716953,
+      "late_drift_mean": 0.008359234051121794,
+      "late_drift_sample_sd": 0.0021314670441852685
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 2,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        10,
+        4
+      ],
+      "selected_mse_mean": 0.46619364827178245,
+      "selected_mse_sample_sd": 0.018094698594586987,
+      "last10_mse_mean": 0.46323794194061246,
+      "last10_mse_sample_sd": 0.0008993285865677395,
+      "late_drift_mean": 0.010643381030685226,
+      "late_drift_sample_sd": 0.0014553793115468898
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 2,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        10,
+        4
+      ],
+      "selected_mse_mean": 0.44057689679867706,
+      "selected_mse_sample_sd": 0.006029564096345004,
+      "last10_mse_mean": 0.4515646013477923,
+      "last10_mse_sample_sd": 0.0010561508224488393,
+      "late_drift_mean": 0.015771221216490994,
+      "late_drift_sample_sd": 0.0021136944098017166
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 2,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        10,
+        4
+      ],
+      "selected_mse_mean": 0.4918103997448878,
+      "selected_mse_sample_sd": 0.03015983309282901,
+      "last10_mse_mean": 0.47491128253343257,
+      "last10_mse_sample_sd": 0.0007425063506866004,
+      "late_drift_mean": 0.005515540844879457,
+      "late_drift_sample_sd": 0.0007970642132920625
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        12,
+        7
+      ],
+      "selected_mse_mean": 0.466024332814946,
+      "selected_mse_sample_sd": 0.005635122274392454,
+      "last10_mse_mean": 0.4636042076292641,
+      "last10_mse_sample_sd": 0.0002425442485978275,
+      "late_drift_mean": 0.0057677344498070215,
+      "late_drift_sample_sd": 0.0005022363145588542
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        12,
+        7
+      ],
+      "selected_mse_mean": 0.45077604377539165,
+      "selected_mse_sample_sd": 0.0029493190053409774,
+      "last10_mse_mean": 0.45065112254520423,
+      "last10_mse_sample_sd": 0.001055526126912742,
+      "late_drift_mean": 0.007903910714057938,
+      "late_drift_sample_sd": 0.0013508069531021985
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        12,
+        7
+      ],
+      "selected_mse_mean": 0.48127262185450037,
+      "selected_mse_sample_sd": 0.008320925543443894,
+      "last10_mse_mean": 0.4765572927133239,
+      "last10_mse_sample_sd": 0.0005704376297170477,
+      "late_drift_mean": 0.003631558185556105,
+      "late_drift_sample_sd": 0.0003463343239844902
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 10,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        17,
+        20
+      ],
+      "selected_mse_mean": 0.4715255681233761,
+      "selected_mse_sample_sd": 0.002805074129006716,
+      "last10_mse_mean": 0.46931035274214483,
+      "last10_mse_sample_sd": 0.002198241567727106,
+      "late_drift_mean": 0.005059941776299384,
+      "late_drift_sample_sd": 0.00012712682268073539
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 10,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        17,
+        20
+      ],
+      "selected_mse_mean": 0.45694377685506893,
+      "selected_mse_sample_sd": 0.006977263802308581,
+      "last10_mse_mean": 0.45838181471926165,
+      "last10_mse_sample_sd": 0.0015814471425447509,
+      "late_drift_mean": 0.008210401709962983,
+      "late_drift_sample_sd": 0.0008076752905175829
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 10,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        17,
+        20
+      ],
+      "selected_mse_mean": 0.48610735939168326,
+      "selected_mse_sample_sd": 0.0013671155442951095,
+      "last10_mse_mean": 0.480238890765028,
+      "last10_mse_sample_sd": 0.002815035992909422,
+      "late_drift_mean": 0.0019094818426357851,
+      "late_drift_sample_sd": 0.000553421645156112
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 20,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        28,
+        31
+      ],
+      "selected_mse_mean": 0.4761735769010082,
+      "selected_mse_sample_sd": 0.004492036902143335,
+      "last10_mse_mean": 0.4791858942829661,
+      "last10_mse_sample_sd": 0.0033962702177718074,
+      "late_drift_mean": 0.0036441997899175488,
+      "late_drift_sample_sd": 0.00020215001320997918
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 20,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        28,
+        31
+      ],
+      "selected_mse_mean": 0.46211969036373435,
+      "selected_mse_sample_sd": 0.0005963198423462989,
+      "last10_mse_mean": 0.46493512758691713,
+      "last10_mse_sample_sd": 0.0018822932191817194,
+      "late_drift_mean": 0.0029261260746426543,
+      "late_drift_sample_sd": 0.0014425110517735122
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.005,
+      "warmup": 20,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        28,
+        31
+      ],
+      "selected_mse_mean": 0.49022746343828205,
+      "selected_mse_sample_sd": 0.00838775396194041,
+      "last10_mse_mean": 0.49343666097901506,
+      "last10_mse_sample_sd": 0.004910247216361974,
+      "late_drift_mean": 0.004362273505192443,
+      "late_drift_sample_sd": 0.0018468110781934706
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.01,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        14,
+        9
+      ],
+      "selected_mse_mean": 0.46496004813075886,
+      "selected_mse_sample_sd": 0.00138303885282654,
+      "last10_mse_mean": 0.4721827922943495,
+      "last10_mse_sample_sd": 0.0023291433123083165,
+      "late_drift_mean": 0.009686833446313992,
+      "late_drift_sample_sd": 0.002682298948417406
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.01,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        14,
+        9
+      ],
+      "selected_mse_mean": 0.4497425389844318,
+      "selected_mse_sample_sd": 0.0018658066641978424,
+      "last10_mse_mean": 0.45781717172342173,
+      "last10_mse_sample_sd": 0.002870037936688648,
+      "late_drift_mean": 0.008388725359479682,
+      "late_drift_sample_sd": 0.0005600372287528833
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.01,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        14,
+        9
+      ],
+      "selected_mse_mean": 0.48017755727708594,
+      "selected_mse_sample_sd": 0.0009002710414552376,
+      "last10_mse_mean": 0.4865484128652773,
+      "last10_mse_sample_sd": 0.0017882486879279456,
+      "late_drift_mean": 0.010984941533148301,
+      "late_drift_sample_sd": 0.004804560668081929
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.02,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        8,
+        8
+      ],
+      "selected_mse_mean": 0.4634528240531224,
+      "selected_mse_sample_sd": 0.004933438237441597,
+      "last10_mse_mean": 0.4748958961010135,
+      "last10_mse_sample_sd": 0.0020501981683618787,
+      "late_drift_mean": 0.01499895536427101,
+      "late_drift_sample_sd": 0.0009057114831152923
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.02,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        8,
+        8
+      ],
+      "selected_mse_mean": 0.44558392326987223,
+      "selected_mse_sample_sd": 0.003956741389262064,
+      "last10_mse_mean": 0.4579984228063559,
+      "last10_mse_sample_sd": 0.0019425218249820907,
+      "late_drift_mean": 0.01259337625775303,
+      "late_drift_sample_sd": 0.001761249679067996
+    },
+    {
+      "dataset": "ETTh1",
+      "tau": 0.02,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        8,
+        8
+      ],
+      "selected_mse_mean": 0.4813217248363726,
+      "selected_mse_sample_sd": 0.005910135085621129,
+      "last10_mse_mean": 0.4917933693956712,
+      "last10_mse_sample_sd": 0.0021578745117417065,
+      "late_drift_mean": 0.01740453447078899,
+      "late_drift_sample_sd": 5.0173287162588476e-05
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.0,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        7
+      ],
+      "selected_mse_mean": 0.1727113328385464,
+      "selected_mse_sample_sd": 0.007897861799313727,
+      "last10_mse_mean": 0.19345515358606044,
+      "last10_mse_sample_sd": 0.0013149178954228152,
+      "late_drift_mean": 0.02203580413796047,
+      "late_drift_sample_sd": 0.007385639261606458
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.0,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        7
+      ],
+      "selected_mse_mean": 0.1722298751470302,
+      "selected_mse_sample_sd": 0.007433573746290609,
+      "last10_mse_mean": 0.19359447389991433,
+      "last10_mse_sample_sd": 0.0010865518959015789,
+      "late_drift_mean": 0.023364835431566575,
+      "late_drift_sample_sd": 0.005691363803243378
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.0,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        7
+      ],
+      "selected_mse_mean": 0.1731927905300626,
+      "selected_mse_sample_sd": 0.008362149852336846,
+      "last10_mse_mean": 0.19331583327220658,
+      "last10_mse_sample_sd": 0.0015432838949440515,
+      "late_drift_mean": 0.020706772844354362,
+      "late_drift_sample_sd": 0.00907991471996954
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.0025,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        7,
+        10
+      ],
+      "selected_mse_mean": 0.1624266842385878,
+      "selected_mse_sample_sd": 0.0008124052661646171,
+      "last10_mse_mean": 0.17021259434358316,
+      "last10_mse_sample_sd": 0.0009164396839962214,
+      "late_drift_mean": 0.008947471062192937,
+      "late_drift_sample_sd": 0.0011139457406085056
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.0025,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        7,
+        10
+      ],
+      "selected_mse_mean": 0.1639257767561553,
+      "selected_mse_sample_sd": 0.002524992437030927,
+      "last10_mse_mean": 0.16962148763857743,
+      "last10_mse_sample_sd": 0.0012639277654723801,
+      "late_drift_mean": 0.007571386984352363,
+      "late_drift_sample_sd": 0.0011363136205344885
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.0025,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        7,
+        10
+      ],
+      "selected_mse_mean": 0.16092759172102028,
+      "selected_mse_sample_sd": 0.0009001819047016728,
+      "last10_mse_mean": 0.17080370104858883,
+      "last10_mse_sample_sd": 0.003096807133464823,
+      "late_drift_mean": 0.01032355514003351,
+      "late_drift_sample_sd": 0.0033642051017514995
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 0,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        5,
+        6
+      ],
+      "selected_mse_mean": 0.15463106760062195,
+      "selected_mse_sample_sd": 0.0017096675020316083,
+      "last10_mse_mean": 0.1716873018828164,
+      "last10_mse_sample_sd": 9.723524186786914e-05,
+      "late_drift_mean": 0.0177564173821868,
+      "late_drift_sample_sd": 0.002178107482835633
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 0,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        5,
+        6
+      ],
+      "selected_mse_mean": 0.1539829684737788,
+      "selected_mse_sample_sd": 0.0012201336952124648,
+      "last10_mse_mean": 0.17107617935614056,
+      "last10_mse_sample_sd": 0.0014266799610681532,
+      "late_drift_mean": 0.01805587537046449,
+      "late_drift_sample_sd": 0.0040082268313704275
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 0,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        5,
+        6
+      ],
+      "selected_mse_mean": 0.1552791667274651,
+      "selected_mse_sample_sd": 0.0021992013088507323,
+      "last10_mse_mean": 0.17229842440949217,
+      "last10_mse_sample_sd": 0.0012322094773324149,
+      "late_drift_mean": 0.017456959393909108,
+      "late_drift_sample_sd": 0.0003479881343008379
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 2,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        4,
+        7
+      ],
+      "selected_mse_mean": 0.1591746195014288,
+      "selected_mse_sample_sd": 0.0011976320393798797,
+      "last10_mse_mean": 0.17218570798673807,
+      "last10_mse_sample_sd": 0.00042434605379060276,
+      "late_drift_mean": 0.015318350104316772,
+      "late_drift_sample_sd": 9.929822607991501e-05
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 2,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        4,
+        7
+      ],
+      "selected_mse_mean": 0.15825160542160838,
+      "selected_mse_sample_sd": 0.0020518764891489807,
+      "last10_mse_mean": 0.17129392189233802,
+      "last10_mse_sample_sd": 0.0014250569976259322,
+      "late_drift_mean": 0.01465184843520144,
+      "late_drift_sample_sd": 0.0012007115535459143
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 2,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        4,
+        7
+      ],
+      "selected_mse_mean": 0.16009763358124923,
+      "selected_mse_sample_sd": 0.00034338758961075926,
+      "last10_mse_mean": 0.17307749408113815,
+      "last10_mse_sample_sd": 0.0005763648900447072,
+      "late_drift_mean": 0.015984851773432104,
+      "late_drift_sample_sd": 0.0010021151013860845
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16273397690158578,
+      "selected_mse_sample_sd": 0.0015148511598144375,
+      "last10_mse_mean": 0.17152092015900094,
+      "last10_mse_sample_sd": 0.0023486761756708716,
+      "late_drift_mean": 0.009452709819480688,
+      "late_drift_sample_sd": 0.00327631008764702
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16313678700134537,
+      "selected_mse_sample_sd": 0.003464576179216453,
+      "last10_mse_mean": 0.17101833488740958,
+      "last10_mse_sample_sd": 0.0017490647450128373,
+      "late_drift_mean": 0.008694365507111335,
+      "late_drift_sample_sd": 0.004064143220808632
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16233116680182622,
+      "selected_mse_sample_sd": 0.0004348738595875777,
+      "last10_mse_mean": 0.1720235054305923,
+      "last10_mse_sample_sd": 0.0029482876063288864,
+      "late_drift_mean": 0.010211054131850042,
+      "late_drift_sample_sd": 0.0024884769544854073
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 10,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        15,
+        15
+      ],
+      "selected_mse_mean": 0.16718589543753815,
+      "selected_mse_sample_sd": 0.0011306162738424323,
+      "last10_mse_mean": 0.1721213628243051,
+      "last10_mse_sample_sd": 0.00313171599056944,
+      "late_drift_mean": 0.005759680155288431,
+      "late_drift_sample_sd": 0.0019209559812724702
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 10,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        15,
+        15
+      ],
+      "selected_mse_mean": 0.16737326163898436,
+      "selected_mse_sample_sd": 0.000740251020562755,
+      "last10_mse_mean": 0.170547612051969,
+      "last10_mse_sample_sd": 0.001957624212685711,
+      "late_drift_mean": 0.004290748263386518,
+      "late_drift_sample_sd": 0.0009586299659831413
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 10,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        15,
+        15
+      ],
+      "selected_mse_mean": 0.16699852923609193,
+      "selected_mse_sample_sd": 0.0015209815271221487,
+      "last10_mse_mean": 0.1736951135966412,
+      "last10_mse_sample_sd": 0.00430580776845317,
+      "late_drift_mean": 0.007228612047190344,
+      "late_drift_sample_sd": 0.002883281996561799
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 20,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        31,
+        27
+      ],
+      "selected_mse_mean": 0.17022446661418122,
+      "selected_mse_sample_sd": 0.002044783752818234,
+      "last10_mse_mean": 0.1729400770723059,
+      "last10_mse_sample_sd": 0.0016771110152628693,
+      "late_drift_mean": 0.003932713365882641,
+      "late_drift_sample_sd": 0.001122651833201449
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 20,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        31,
+        27
+      ],
+      "selected_mse_mean": 0.1684538183184922,
+      "selected_mse_sample_sd": 0.0009485088011856886,
+      "last10_mse_mean": 0.1711739173798925,
+      "last10_mse_sample_sd": 0.0003731818926693018,
+      "late_drift_mean": 0.0034696881354108755,
+      "late_drift_sample_sd": 0.00048475212615607124
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.005,
+      "warmup": 20,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        31,
+        27
+      ],
+      "selected_mse_mean": 0.17199511490987024,
+      "selected_mse_sample_sd": 0.0031410587044507403,
+      "last10_mse_mean": 0.17470623676471936,
+      "last10_mse_sample_sd": 0.002981040137856417,
+      "late_drift_mean": 0.0043957385963544066,
+      "late_drift_sample_sd": 0.0017605515402468264
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.01,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16286816375523744,
+      "selected_mse_sample_sd": 0.0004069517079494242,
+      "last10_mse_mean": 0.17152893922309845,
+      "last10_mse_sample_sd": 0.0015780925130927455,
+      "late_drift_mean": 0.009134934414670094,
+      "late_drift_sample_sd": 0.0023873499195717052
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.01,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16363364644993517,
+      "selected_mse_sample_sd": 0.002339329836635261,
+      "last10_mse_mean": 0.17083299322856593,
+      "last10_mse_sample_sd": 7.217853392720136e-05,
+      "late_drift_mean": 0.007389032637899612,
+      "late_drift_sample_sd": 0.001998894987939664
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.01,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.1621026810605397,
+      "selected_mse_sample_sd": 0.0015254264207364319,
+      "last10_mse_mean": 0.17222488521763096,
+      "last10_mse_sample_sd": 0.0032283635601127116,
+      "late_drift_mean": 0.010880836191440577,
+      "late_drift_sample_sd": 0.0027758048512037466
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.02,
+      "warmup": 5,
+      "branch": "Avg",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16291917300811565,
+      "selected_mse_sample_sd": 0.0018089773594576499,
+      "last10_mse_mean": 0.17195046153569954,
+      "last10_mse_sample_sd": 0.0011530895805098027,
+      "late_drift_mean": 0.010095826309929376,
+      "late_drift_sample_sd": 0.0020825492652790734
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.02,
+      "warmup": 5,
+      "branch": "PatchTST",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16326541980351333,
+      "selected_mse_sample_sd": 0.002441158874027248,
+      "last10_mse_mean": 0.1711861651438329,
+      "last10_mse_sample_sd": 0.0002384921111221136,
+      "late_drift_mean": 0.008409494877993626,
+      "late_drift_sample_sd": 0.0015114705381228668
+    },
+    {
+      "dataset": "Weather",
+      "tau": 0.02,
+      "warmup": 5,
+      "branch": "TSMixer",
+      "n": 2,
+      "selected_epochs": [
+        6,
+        6
+      ],
+      "selected_mse_mean": 0.16257292621271796,
+      "selected_mse_sample_sd": 0.001176795844888032,
+      "last10_mse_mean": 0.1727147579275662,
+      "last10_mse_sample_sd": 0.0025446712721416995,
+      "late_drift_mean": 0.011782157741865126,
+      "late_drift_sample_sd": 0.0026536279924352798
+    }
+  ],
+  "sources": [
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.0,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.0_w5",
+      "history_sha256": "57de8d7d365c241a51594f1b58a94c587084300b526739682b328055d533ed76"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.0,
+      "warmup": 5,
+      "selected_epoch": 7,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.0_w5",
+      "history_sha256": "166e3f1702250cff28c81cf8f1c814178380f6779ab241f8dc6e3c5fca6b0be0"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.0025,
+      "warmup": 5,
+      "selected_epoch": 24,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.0025_w5",
+      "history_sha256": "6bf930fdc5bf7c333c02b7f67db5a1908c6ca5a7338d0684cd9823224041936f"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.0025,
+      "warmup": 5,
+      "selected_epoch": 17,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.0025_w5",
+      "history_sha256": "47ef09ec17aec7acb1fc9f296a85b8a9831a75ff4b12aabefe3a193e4a4c9a6f"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 0,
+      "selected_epoch": 5,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.005_w0",
+      "history_sha256": "bdb2b55d639cbaaee7a7b46150c878c8a9c495d4ac9e2a5077ab4fa4251f48d0"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 0,
+      "selected_epoch": 4,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.005_w0",
+      "history_sha256": "50e6f98c8121ef59da34c10ae92761982505536b06d23efa2c0f3af3cabefd5d"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 2,
+      "selected_epoch": 10,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.005_w2",
+      "history_sha256": "7a5a0519476f05a0f33cc5a2b3ec733e1a9331eb438851cc58766c38a050989e"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 2,
+      "selected_epoch": 4,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.005_w2",
+      "history_sha256": "75e5f377e4055f0905363e32f7b69142b6bfdb73d518d019e6232f3ae33d5ee4"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 5,
+      "selected_epoch": 12,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.005_w5",
+      "history_sha256": "274f84164c05031d3ccd75d0daeab33d9977bd1fc64cbbc1a46c92eba850b088"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 5,
+      "selected_epoch": 7,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.005_w5",
+      "history_sha256": "82bcdbcc0d3673e8e5a6048bca67d931d05d8cc107e263ddc0c58767b572b57f"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 10,
+      "selected_epoch": 17,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.005_w10",
+      "history_sha256": "0cac5beef785321dd69ac7c9eb34164cc6de0f38aefbc15f9595ce23e9e8be35"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 10,
+      "selected_epoch": 20,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.005_w10",
+      "history_sha256": "bb1f7a45e6167c3a56250b637207c6cb2be2ca107d2267331d193a04a9ecb8d0"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 20,
+      "selected_epoch": 28,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.005_w20",
+      "history_sha256": "7d3f538536e76bdd4965d73e58face61f0e1e4c8b325de8362dc0e43cd2c0bbf"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 20,
+      "selected_epoch": 31,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.005_w20",
+      "history_sha256": "95c4cbac6306b30b5e7463c949ffe7743ebbbbe649eacafa3cb50dcbfdbefe36"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.01,
+      "warmup": 5,
+      "selected_epoch": 14,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.01_w5",
+      "history_sha256": "d6d50e9573682e305fc2b927aa8d13627e0f44f784a59fd60232cc8d9975057f"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.01,
+      "warmup": 5,
+      "selected_epoch": 9,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.01_w5",
+      "history_sha256": "8134513eddf6dcf0b955dd60e93c217987247d80df1f6f01520cb9374ab0f3a2"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 0,
+      "tau": 0.02,
+      "warmup": 5,
+      "selected_epoch": 8,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s0_t0.02_w5",
+      "history_sha256": "d3aaba7b0b239c9bed836fe9b69d0e4489c94e1c43a52f5d3a5fa101863b05e3"
+    },
+    {
+      "dataset": "ETTh1",
+      "seed": 1,
+      "tau": 0.02,
+      "warmup": 5,
+      "selected_epoch": 8,
+      "run_id": "reviewer_r2_20261019__sensitivity_ETTh1_ssml_PT_TM_s1_t0.02_w5",
+      "history_sha256": "265332368358079f21dc49887218969f34d8643759f194967ec738244a99f35b"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.0,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.0_w5",
+      "history_sha256": "3b1af0f06600c61d0a719ebd7a447462d8c51ecc2296a7bdf7456f9964dee9cc"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.0,
+      "warmup": 5,
+      "selected_epoch": 7,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.0_w5",
+      "history_sha256": "b7243e9fc7709b22c5e84b4ca974d89043e794dda1d07efe4b968aa3b0ff4adb"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.0025,
+      "warmup": 5,
+      "selected_epoch": 7,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.0025_w5",
+      "history_sha256": "a5ac4c23c4094ff326118a2eaad1bb0d87ff48afda2f710bf1829719dd75b209"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.0025,
+      "warmup": 5,
+      "selected_epoch": 10,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.0025_w5",
+      "history_sha256": "d24487e26838b656091935f4f01da0951d1502f88dffe54bdcbd6ab9f415099d"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 0,
+      "selected_epoch": 5,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.005_w0",
+      "history_sha256": "9efc619c0c059b34db7fd8393c23e486091ea06e299a326beed1a5f09d417ded"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 0,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.005_w0",
+      "history_sha256": "0b852f33ea2b1732d05de9eef9a5a01f06d9619f5975f16d5bb00141e63d5c41"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 2,
+      "selected_epoch": 4,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.005_w2",
+      "history_sha256": "f3f69ba2e1433a6a3cdacdcfc6cfac3a119d594ebadc22df00f17b2e1e9d16d8"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 2,
+      "selected_epoch": 7,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.005_w2",
+      "history_sha256": "5ccd7fb93eb1b54ba2fa3b56afb61ad52cfa64f7f825816e8fb958c80c076b26"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.005_w5",
+      "history_sha256": "f5098627221788d57a2b3212ca9c892a4060bd2b7825b8aa1c13711051c0d42a"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.005_w5",
+      "history_sha256": "5364597ba5b50f828c133687cff4cf02b7406cd45c802292b618d03bcdb72c26"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 10,
+      "selected_epoch": 15,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.005_w10",
+      "history_sha256": "3f8ce84aa46de7f343bd5a7b295379360ad5e102c71c9719c269aa0cc5bd0270"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 10,
+      "selected_epoch": 15,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.005_w10",
+      "history_sha256": "0d5b110aec769a03c3c9f0cb8f5fb815601a4266e05719418f76e9050829b631"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.005,
+      "warmup": 20,
+      "selected_epoch": 31,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.005_w20",
+      "history_sha256": "dc152ca76b04207db2e6931c972df38726c5aa1c40994527240b18151e2ed370"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.005,
+      "warmup": 20,
+      "selected_epoch": 27,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.005_w20",
+      "history_sha256": "3cbc0cec5d6d239ef906d72d8c690de28966d8b4147f044578cc69c3e7d92c68"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.01,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.01_w5",
+      "history_sha256": "78de214c7d63855f42ee2cd3cbdfc7cb12f66e4dbf35ac00c2df1628f0fd83dd"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.01,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.01_w5",
+      "history_sha256": "7ac611f723c72fea3022eed4ae1aacfd739518c230a94d4d225d6971decf9d96"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 0,
+      "tau": 0.02,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s0_t0.02_w5",
+      "history_sha256": "8225e733e7bc2659ca9fa1f9d3d68989846ba1809d394c30eb2565b780fb7f6d"
+    },
+    {
+      "dataset": "Weather",
+      "seed": 1,
+      "tau": 0.02,
+      "warmup": 5,
+      "selected_epoch": 6,
+      "run_id": "reviewer_r2_20261019__sensitivity_Weather_ssml_PT_TM_s1_t0.02_w5",
+      "history_sha256": "21b09d0ae2eaa8aed983a5a574d7c91a25cfd241cf2d4014c52006be8f24db86"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "job_id": "appendix_operator_burgers_solo_GNOT_s0",
+  "dataset": "burgers",
+  "method": "solo",
+  "models": [
+    "GNOT"
+  ],
+  "replicas": [
+    0
+  ],
+  "seed": 0,
+  "epochs": 1000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "appendix_operator"
+}

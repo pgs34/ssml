@@ -1,0 +1,8 @@
+# Install torch 2.4.1 and torchvision 0.19.1 for your CUDA runtime separately.
+numpy==1.26.4
+scipy==1.15.2
+pandas==2.2.3
+scikit-learn==1.5.1
+matplotlib==3.11.0
+Pillow==10.3.0
+tqdm>=4.66,<5

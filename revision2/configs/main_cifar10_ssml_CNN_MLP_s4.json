@@ -1,0 +1,20 @@
+{
+  "job_id": "main_cifar10_ssml_CNN_MLP_s4",
+  "dataset": "cifar10",
+  "method": "ssml",
+  "models": [
+    "CNN",
+    "MLP"
+  ],
+  "replicas": [
+    0,
+    0
+  ],
+  "seed": 4,
+  "epochs": 2000,
+  "threads": 4,
+  "warmup": 0,
+  "tau": 0.005,
+  "data_protocol": "controlled",
+  "role": "main"
+}

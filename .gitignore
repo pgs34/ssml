@@ -1,7 +1,12 @@
+.DS_Store
 __pycache__/
-*.pyc
+*.py[cod]
 .ipynb_checkpoints/
 data/
 checkpoints/
 logs/
-results/operator_rerun_fixed/
+analysis/generated/ts_sensitivity_*.csv
+*.pid
+*.log
+*.bak
+*~
