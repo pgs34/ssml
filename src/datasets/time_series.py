@@ -12,6 +12,8 @@ import torch
 from sklearn.preprocessing import StandardScaler
 from torch.utils.data import DataLoader, Dataset
 
+from src.paths import data_root as resolve_data_root, require_local_download
+
 TSDatasetName = Literal["ETTh1", "ETTh2", "ETTm1", "Weather", "Electricity", "Traffic"]
 
 DOWNLOAD_URLS: Dict[TSDatasetName, Tuple[str, ...]] = {
@@ -34,6 +36,7 @@ class TSDataset(Dataset):
         pred_len: int = 96,
         scale: bool = True,
         n_vars_limit: Optional[int] = None,
+        protocol: str = "controlled",
     ) -> None:
         if flag not in ["train", "val", "test"]:
             raise ValueError("flag must be one of train, val, or test.")
@@ -46,7 +49,7 @@ class TSDataset(Dataset):
         if "date" in df.columns:
             df = df.drop(columns=["date"])
 
-        data = df.values.astype(np.float32)
+        data = df.values.astype(np.float64 if protocol == "standard" else np.float32)
         if n_vars_limit is not None:
             data = data[:, :n_vars_limit]
 
@@ -56,14 +59,29 @@ class TSDataset(Dataset):
             "val": (int(total_len * 0.6), int(total_len * 0.8)),
             "test": (int(total_len * 0.8), total_len),
         }
+        if protocol == "standard":
+            train_end = 12 * 30 * 24 if "ETTh" in os.path.basename(data_path) else int(total_len * 0.7)
+            val_end = train_end + 4 * 30 * 24 if "ETTh" in os.path.basename(data_path) else total_len - int(total_len * 0.2)
+            test_end = train_end + 8 * 30 * 24 if "ETTh" in os.path.basename(data_path) else total_len
+            if total_len < test_end:
+                raise ValueError("Dataset is shorter than the standard split")
+            borders = {"train": (0, train_end), "val": (train_end - seq_len, val_end),
+                       "test": (val_end - seq_len, test_end)}
+        elif protocol != "controlled":
+            raise ValueError(f"Unknown forecasting data protocol: {protocol}")
         start, end = borders[flag]
+        self.protocol = protocol
+        self.train_end = borders["train"][1]
+        self.interval = (start, end)
 
         if scale:
             scaler = StandardScaler()
-            scaler.fit(data[: int(total_len * 0.7)])
+            scaler.fit(data[: self.train_end])
+            self.scaler_mean = scaler.mean_.copy()
+            self.scaler_scale = scaler.scale_.copy()
             data = scaler.transform(data)
 
-        self.data = data[start:end]
+        self.data = data[start:end].astype(np.float32, copy=False)
 
     def __len__(self) -> int:
         return len(self.data) - self.seq_len - self.pred_len + 1
@@ -85,9 +103,10 @@ def get_ts_loader(
     data_root: Optional[str] = None,
     auto_download: bool = True,
     n_vars_limit: Optional[int] = None,
+    protocol: str = "controlled",
+    seed: int = 0,
 ) -> Tuple[DataLoader, DataLoader, DataLoader, int]:
-    if data_root is None:
-        data_root = os.environ.get("TS_DATA_ROOT", "./data")
+    data_root = str(resolve_data_root(data_root))
 
     paths = {
         "ETTh1": os.path.join(data_root, "ETT-small", "ETTh1.csv"),
@@ -103,6 +122,7 @@ def get_ts_loader(
     data_path = paths[dataset_name]
     if not os.path.exists(data_path):
         if auto_download:
+            require_local_download(data_root, dataset_name)
             _download_dataset(dataset_name, data_root, data_path)
         else:
             raise FileNotFoundError(
@@ -119,6 +139,7 @@ def get_ts_loader(
             seq_len=seq_len,
             pred_len=pred_len,
             n_vars_limit=n_vars_limit,
+            protocol=protocol,
         )
         loaders[flag] = DataLoader(
             dataset,
@@ -127,6 +148,7 @@ def get_ts_loader(
             num_workers=2,
             pin_memory=True,
             drop_last=(flag == "train"),
+            generator=torch.Generator().manual_seed(seed + (0 if flag == "train" else 10000 if flag == "val" else 20000)),
         )
 
     sample = next(iter(loaders["train"]))

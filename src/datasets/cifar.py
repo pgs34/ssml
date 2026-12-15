@@ -4,6 +4,8 @@ import torch
 from torch.utils.data import DataLoader, Subset
 from torchvision import datasets, transforms
 
+from src.paths import data_root, downloads_allowed
+
 CIFARDatasetName = Literal["cifar10", "cifar100"]
 
 
@@ -16,7 +18,7 @@ def subsample_dataset(dataset, num_samples: int, seed: int = 42) -> Subset:
 def get_cifar_dataloaders(
     dataset_name: CIFARDatasetName,
     seed: int,
-    root_dir: str = "./data",
+    root_dir: str = None,
     num_samples: int = 5000,
     train_batch_size: int = 128,
     test_batch_size: int = 256,
@@ -24,7 +26,10 @@ def get_cifar_dataloaders(
     num_workers: int = 0,
     pin_memory: bool = False,
     persistent_workers: bool = False,
+    download: bool = None,
 ) -> Tuple[DataLoader, DataLoader]:
+    root_dir = str(data_root(root_dir))
+    allow_download = downloads_allowed(root_dir) if download is None else download
     transform_train = transforms.Compose(
         [
             transforms.RandomCrop(32, padding=4),
@@ -50,13 +55,13 @@ def get_cifar_dataloaders(
     full_train_dataset = dataset_cls(
         root=root_dir,
         train=True,
-        download=True,
+        download=allow_download,
         transform=transform_train,
     )
     test_dataset = dataset_cls(
         root=root_dir,
         train=False,
-        download=True,
+        download=allow_download,
         transform=transform_test,
     )
     train_dataset = subsample_dataset(

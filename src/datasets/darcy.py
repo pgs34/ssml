@@ -4,6 +4,8 @@ import torch
 from neuralop.data.datasets import DarcyDataset
 from torch.utils.data import DataLoader, Subset
 
+from src.paths import data_root
+
 
 def split_dataset(
     dataset,
@@ -35,11 +37,12 @@ def get_dataset_loader(
     dataset_name: str,
     batch_size: int,
     seed: int = 0,
-    root_dir: str = "./data/darcy",
+    root_dir: str = None,
 ) -> Tuple[DataLoader, DataLoader, int, int]:
     if dataset_name != "DarcyFlow":
         raise ValueError(f"Dataset {dataset_name} not supported yet.")
 
+    root_dir = str(data_root() / "darcy") if root_dir is None else str(data_root(root_dir))
     dataset = DarcyDataset(
         root_dir=root_dir,
         n_train=1000,

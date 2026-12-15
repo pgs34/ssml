@@ -8,6 +8,8 @@ import scipy.io as sio
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
+from src.paths import data_root, require_local_download
+
 
 BURGERS_DATA_URLS = (
     "https://ssd.mathworks.com/supportfiles/nnet/data/burgers1d/burgers_data_R10.mat",
@@ -18,14 +20,16 @@ def get_dataset_loader(
     dataset_name: str,
     batch_size: int,
     seed: int = 0,
-    root_dir: str = "./data",
+    root_dir: str = None,
 ) -> Tuple[DataLoader, DataLoader, int, int]:
     if dataset_name != "Burgers":
         raise ValueError(f"Dataset {dataset_name} not supported yet.")
 
+    root_dir = str(data_root(root_dir))
     data_file = os.path.join(root_dir, "burgers_data_R10.mat")
-    os.makedirs(root_dir, exist_ok=True)
     if not os.path.exists(data_file):
+        require_local_download(root_dir, "Burgers")
+        os.makedirs(root_dir, exist_ok=True)
         _download_burgers_data(data_file)
 
     data = sio.loadmat(data_file)
